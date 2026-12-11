@@ -379,6 +379,22 @@
           <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
         </label>
       </div>
+
+      <!-- COLABORACIÓN VOLUNTARIA (SOLO QR DEUNA!) -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">Colaboración voluntaria</h3>
+        <p class="text-xs text-slate-500 leading-relaxed">
+          Si esta herramienta jurídica gratuita resulta útil en tu práctica diaria y quieres apoyar su hosting y actualización continua, aceptamos aportes voluntarios.
+        </p>
+        <button type="button" onclick="toggleDeunaQR()" class="w-full py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition">
+          Mostrar / ocultar código QR Deuna!
+        </button>
+        <div id="deuna-qr-box" class="hidden bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 text-center space-y-1.5">
+          <p class="text-[11px] font-bold text-slate-800">Escanea con tu app Deuna! o Banca Móvil</p>
+          <img src="deuna-qr.png" alt="Código QR Deuna Santiago Miguel" class="w-44 h-44 mx-auto rounded-xl border border-slate-200 bg-white p-1.5 object-contain">
+          <p class="text-[10px] text-slate-500 font-semibold">SANTIAGO MIGUEL</p>
+        </div>
+      </div>
     </section>
 
   </main>
@@ -395,7 +411,7 @@
     <button type="button" onclick="dismissFloatingAd()" title="Cerrar anuncio" class="shrink-0 w-5 h-5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center text-[11px] font-bold">✕</button>
   </aside>
 
-  <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA (ICONOS VECTORIALES SOBRIOS) -->
+  <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA -->
   <nav class="fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] bottom-nav-safe">
     <div class="max-w-2xl mx-auto grid grid-cols-5 h-16">
       <button type="button" onclick="switchTab('calculadora')" id="nav-calculadora" class="flex flex-col items-center justify-center gap-1 transition text-[#1D4ED8] font-bold">
@@ -602,6 +618,7 @@
     function escapeHtml(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
     function dismissFloatingAd() { const ad = document.getElementById("floating-ad-box"); if (ad) ad.classList.add("hidden"); }
+    function toggleDeunaQR() { const box = document.getElementById("deuna-qr-box"); if (box) box.classList.toggle("hidden"); }
     function openPrivacyModal() { document.getElementById("modal-privacidad").classList.remove("hidden"); }
     function closePrivacyModal() { document.getElementById("modal-privacidad").classList.add("hidden"); }
     function syncAllPrivacyCheckboxes() { ["privacy-accept-checkbox", "causa-privacy-checkbox", "oficio-privacy-checkbox"].forEach(id => { const el = document.getElementById(id); if (el) el.checked = privacyAccepted; }); }
@@ -858,7 +875,7 @@
       const fl = en.filter(c => (currentCausaFilter === "todas" || c.urg.level === currentCausaFilter) && (!q || `${c.numero} ${c.materia} ${c.actor} ${c.demandado} ${c.actuacion}`.toLowerCase().includes(q))).sort((a, b) => (a.cumplida === b.cumplida ? a.vencimiento.localeCompare(b.vencimiento) : a.cumplida ? 1 : -1));
       const el = document.getElementById("causas-list");
       if (!fl.length) { el.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center"><p class="text-sm font-bold text-slate-700">No hay procesos en esta vista</p><p class="text-xs text-slate-500 mt-1">Agrega una nueva causa o calcula un término y guárdalo directamente aquí.</p></div>`; return; }
-      el.innerHTML = fl.map(c => `<article class="bg-white rounded-2xl shadow-sm border border-slate-200 border-l-4 ${c.urg.border} p-4 space-y-2.5 ${c.cumplida ? 'opacity-75' : ''}"><div class="flex items-start justify-between gap-2"><div><span class="text-xs font-extrabold text-[#0F172A]">${escapeHtml(c.numero)}</span> <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100">${escapeHtml(c.materia)}</span><p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(c.unidad)}</p></div><span class="shrink-0 text-[10px] font-extrabold px-2.5 py-1 rounded-full ${c.urg.bg}">${c.urg.badge}</span></div><div class="bg-slate-50 rounded-xl px-3 py-2 text-xs font-bold text-slate-800">${escapeHtml(c.actor)} <span class="text-slate-400 font-normal">vs.</span> ${escapeHtml(c.demandado)}</div><p class="text-xs font-bold text-slate-900">${escapeHtml(c.actuacion)}</p><p class="text-[11px] font-extrabold text-[#1D4ED8]">${formatHumanLong(c.vencimiento)} · ${c.hora}</p><div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-1 flex-wrap"><button type="button" onclick="toggleCausaCumplida('${c.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${c.cumplida ? 'bg-slate-100 text-slate-700' : 'bg-emerald-50 text-emerald-700'}">${c.cumplida ? '↺ Reabrir' : '✓ Cumplido'}</button><div class="flex gap-1"><button type="button" onclick="openBitacoraModal('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Bitácora (${(c.notas||[]).length})</button><button type="button" onclick="exportCausaICS('${c.id}')" class="px-2 py-1.5 rounded-lg bg-blue-50 text-[#1D4ED8] text-[11px] font-bold">ICS</button><button type="button" onclick="editCausa('${c.id}')" class="px-2 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Editar</button><button type="button" onclick="deleteCausa('${c.id}')" class="px-2 py-1.5 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold">✕</button></div></div></article>`).join("");
+      el.innerHTML = fl.map(c => `<article class="bg-white rounded-2xl shadow-sm border border-slate-200 border-l-4 ${c.urg.border} p-4 space-y-2.5 ${c.cumplida ? 'opacity-75' : ''}"><div class="flex items-start justify-between gap-2"><div><span class="text-xs font-extrabold text-[#0F172A]">${escapeHtml(c.numero)}</span> <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100">${escapeHtml(c.materia)}</span><p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(c.unidad)}</p></div><span class="shrink-0 text-[10px] font-extrabold px-2.5 py-1 rounded-full ${c.urg.bg}">${c.urg.badge}</span></div><div class="bg-slate-50 rounded-xl px-3 py-2 text-xs font-bold text-slate-800">${escapeHtml(c.actor)} <span class="text-slate-400 font-normal">vs.</span> ${escapeHtml(c.demandado)}</div><p class="text-xs font-bold text-slate-900">${escapeHtml(c.actuacion)}</p><p class="text-[11px] font-extrabold text-[#1D4ED8]">${formatHumanLong(c.vencimiento)} · ${c.hora}</p><div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-1 flex-wrap"><button type="button" onclick="toggleCausaCumplida('${c.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${c.cumplida ? 'bg-slate-100 text-slate-700' : 'bg-emerald-50 text-emerald-700'}">${c.cumplida ? '↺ Reabrir' : '✓ Cumplido'}</button><div class="flex gap-1"><button type="button" onclick="openBitacoraModal('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Bitácora (${(c.notas||[]).length})</button><button type="button" onclick="exportCausaICS('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-blue-50 text-[#1D4ED8] text-[11px] font-bold">ICS</button><button type="button" onclick="editCausa('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Editar</button><button type="button" onclick="deleteCausa('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold">✕</button></div></div></article>`).join("");
     }
     function openCausaModal() { document.getElementById("modal-causa-title").textContent = "Nueva Causa Judicial"; ["causa-id","causa-numero","causa-unidad","causa-actor","causa-demandado","causa-actuacion","causa-regla"].forEach(i => document.getElementById(i).value = ""); document.getElementById("causa-materia").value = "Civil"; document.getElementById("causa-vencimiento").value = getLocalTodayStr(); document.getElementById("causa-hora").value = "17:00"; syncAllPrivacyCheckboxes(); document.getElementById("modal-causa").classList.remove("hidden"); }
     function closeCausaModal() { document.getElementById("modal-causa").classList.add("hidden"); }
