@@ -249,33 +249,25 @@
       </div>
 
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex items-start justify-between gap-2">
           <div>
-            <h3 class="text-sm font-bold text-slate-900">Receso Judicial (Vacancia)</h3>
-            <p class="text-xs text-slate-500">Suspende términos en materias no flagrantes/urgentes</p>
+            <h3 class="text-sm font-bold text-slate-900">Recesos Judiciales (Vacancia)</h3>
+            <p class="text-xs text-slate-500">Activa, desactiva o modifica las fechas de cada receso judicial</p>
           </div>
-          <label class="relative inline-flex items-center cursor-pointer">
-            <input type="checkbox" id="receso-toggle" onchange="toggleReceso(this.checked)" class="sr-only peer">
-            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#D97706]"></div>
-          </label>
+          <span id="recesos-active-summary" class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">0 activos</span>
         </div>
 
-        <div id="receso-config-box" class="space-y-2.5 pt-2 border-t border-slate-100">
+        <div id="recesos-list" class="space-y-2.5 pt-1"></div>
+
+        <form onsubmit="addCustomReceso(event)" class="pt-3 border-t border-slate-100 space-y-2">
+          <p class="text-[11px] font-bold text-slate-700">Agregar otro período de receso judicial</p>
+          <input type="text" id="new-receso-name" required placeholder="Ej. Sierra y Amazonía (Agosto 2027)" class="w-full h-9 px-3 rounded-xl border border-slate-300 text-xs font-medium">
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" onclick="applyRecesoPreset('sierra')" id="preset-sierra" class="py-2 px-2.5 rounded-xl border border-[#1D4ED8] bg-blue-50 text-[#1D4ED8] text-xs font-bold text-left transition">
-              Sierra y Amazonía
-              <span class="block text-[10px] font-normal opacity-80">01 Ago al 15 Ago</span>
-            </button>
-            <button type="button" onclick="applyRecesoPreset('costa')" id="preset-costa" class="py-2 px-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold text-left transition">
-              Litoral e Insular
-              <span class="block text-[10px] font-normal opacity-80">17 Mar al 31 Mar</span>
-            </button>
+            <div><label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Inicio</label><input type="date" id="new-receso-start" required class="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-xs font-semibold"></div>
+            <div><label class="block text-[10px] font-semibold text-slate-500 mb-0.5">Fin</label><input type="date" id="new-receso-end" required class="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-xs font-semibold"></div>
           </div>
-          <div class="grid grid-cols-2 gap-2">
-            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Inicio Receso</label><input type="date" id="receso-start" onchange="saveRecesoDates()" class="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-xs font-semibold"></div>
-            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Fin Receso</label><input type="date" id="receso-end" onchange="saveRecesoDates()" class="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-xs font-semibold"></div>
-          </div>
-        </div>
+          <button type="submit" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold transition">+ Añadir Receso Judicial</button>
+        </form>
       </div>
 
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
@@ -667,7 +659,13 @@
     let googleAuth = { accessToken: "", expiresAt: 0, email: "", connected: false };
     let googleTokenClient = null;
     let drivePushTimer = null;
-    let appState = { updatedAt: 0, holidays: [], receso: { active: false, region: "sierra", start: "2026-08-01", end: "2026-08-15" }, causas: [], oficios: [] };
+    const DEFAULT_RECESOS = [
+      { id: "receso-sierra-ago-2026", name: "Sierra y Amazonía (Agosto)", start: "2026-08-01", end: "2026-08-15", active: false, builtin: true },
+      { id: "receso-sierra-dic-2026", name: "Sierra y Amazonía (Dic 2026 - Ene 2027)", start: "2026-12-23", end: "2027-01-06", active: true, builtin: true },
+      { id: "receso-costa-mar-2026", name: "Litoral e Insular (Marzo)", start: "2026-03-17", end: "2026-03-31", active: false, builtin: true }
+    ];
+
+    let appState = { updatedAt: 0, holidays: [], recesos: JSON.parse(JSON.stringify(DEFAULT_RECESOS)), causas: [], oficios: [] };
     let calcState = { mode: "termino", startDate: "", amount: 10, unitType: "months", concept: "Apelación Auto/Sentencia / Sumario Especial", hour: "17:00", activeShortcutId: "sc-10", lastResult: null };
     let currentCausaFilter = "todas";
     let currentOficioFilter = "todos";
@@ -754,7 +752,8 @@
     }
     async function uploadToGoogleDrive(token, id = null) {
       const b = "osejo_" + Date.now();
-      const body = [`--${b}`, "Content-Type: application/json; charset=UTF-8\r\n", JSON.stringify({ name: DRIVE_BACKUP_FILENAME, mimeType: "application/json" }), `--${b}`, "Content-Type: application/json; charset=UTF-8\r\n", JSON.stringify(appState), `--${b}--`].join("\r\n");
+      const CRLF = String.fromCharCode(13, 10);
+      const body = [`--${b}`, "Content-Type: application/json; charset=UTF-8" + CRLF, JSON.stringify({ name: DRIVE_BACKUP_FILENAME, mimeType: "application/json" }), `--${b}`, "Content-Type: application/json; charset=UTF-8" + CRLF, JSON.stringify(appState), `--${b}--`].join(CRLF);
       const url = id ? `https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=multipart` : "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart";
       const r = await fetch(url, { method: id ? "PATCH" : "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": `multipart/related; boundary=${b}` }, body });
       if (!r.ok) throw new Error("Drive error");
@@ -779,7 +778,7 @@
         if (rt > lt) {
           appState.updatedAt = rt;
           if (Array.isArray(remote.holidays) && remote.holidays.length) appState.holidays = remote.holidays;
-          if (remote.receso) appState.receso = remote.receso;
+          appState.recesos = normalizeRecesos(remote);
           if (Array.isArray(remote.causas)) appState.causas = remote.causas.map(normalizeCausa);
           if (Array.isArray(remote.oficios)) appState.oficios = remote.oficios;
           saveState(true); renderRecesoUI(); renderHolidays(); renderCausas(); renderOficios(); runCalculation();
@@ -830,6 +829,36 @@
       }
     }
 
+    function normalizeRecesos(p) {
+      if (p && Array.isArray(p.recesos) && p.recesos.length) {
+        const list = p.recesos.map((r, idx) => ({
+          id: r.id || `receso-${idx}-${Date.now()}`,
+          name: r.name || "Receso Judicial",
+          start: r.start || "",
+          end: r.end || "",
+          active: !!r.active,
+          builtin: !!r.builtin
+        }));
+        if (!list.some(r => r.id === "receso-sierra-dic-2026")) {
+          list.splice(1, 0, { id: "receso-sierra-dic-2026", name: "Sierra y Amazonía (Dic 2026 - Ene 2027)", start: "2026-12-23", end: "2027-01-06", active: true, builtin: true });
+        }
+        return list;
+      }
+      const base = JSON.parse(JSON.stringify(DEFAULT_RECESOS));
+      if (p && p.receso && typeof p.receso === "object") {
+        if (p.receso.region === "costa") {
+          base[2].start = p.receso.start || base[2].start;
+          base[2].end = p.receso.end || base[2].end;
+          base[2].active = !!p.receso.active;
+        } else {
+          base[0].start = p.receso.start || base[0].start;
+          base[0].end = p.receso.end || base[0].end;
+          base[0].active = !!p.receso.active;
+        }
+      }
+      return base;
+    }
+
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -837,14 +866,17 @@
           const p = JSON.parse(raw);
           appState.updatedAt = p.updatedAt || 0;
           appState.holidays = Array.isArray(p.holidays) && p.holidays.length ? p.holidays : [...DEFAULT_HOLIDAYS];
-          appState.receso = p.receso || appState.receso;
+          appState.recesos = normalizeRecesos(p);
           appState.causas = Array.isArray(p.causas) ? p.causas.map(normalizeCausa) : [];
           appState.oficios = Array.isArray(p.oficios) ? p.oficios : [];
         } else {
-          appState = { updatedAt: 1, holidays: [...DEFAULT_HOLIDAYS], receso: { active: false, region: "sierra", start: "2026-08-01", end: "2026-08-15" }, causas: [], oficios: [] };
+          appState = { updatedAt: 1, holidays: [...DEFAULT_HOLIDAYS], recesos: JSON.parse(JSON.stringify(DEFAULT_RECESOS)), causas: [], oficios: [] };
           localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         }
-      } catch (e) { appState.holidays = [...DEFAULT_HOLIDAYS]; }
+      } catch (e) {
+        appState.holidays = [...DEFAULT_HOLIDAYS];
+        appState.recesos = JSON.parse(JSON.stringify(DEFAULT_RECESOS));
+      }
     }
     function saveState(skipCloud = false) {
       if (!skipCloud) appState.updatedAt = Date.now();
@@ -857,7 +889,8 @@
       const d = parseDate(dateStr), dow = d.getDay();
       const h = appState.holidays.find(x => x.active && x.date === dateStr);
       if (h) return { isNonWorking: true, reason: `Feriado: ${h.name}` };
-      if (appState.receso?.active && appState.receso.start && appState.receso.end && dateStr >= appState.receso.start && dateStr <= appState.receso.end) return { isNonWorking: true, reason: "Receso Judicial (Vacancia)" };
+      const activeRec = (appState.recesos || []).find(r => r.active && r.start && r.end && dateStr >= r.start && dateStr <= r.end);
+      if (activeRec) return { isNonWorking: true, reason: `Receso Judicial: ${activeRec.name}` };
       if (dow === 0 || dow === 6) return { isNonWorking: true, reason: dow === 6 ? "Sábado" : "Domingo" };
       return { isNonWorking: false, reason: "Día hábil" };
     }
@@ -954,7 +987,7 @@
       document.getElementById("res-breakdown-list").innerHTML = r.breakdown.map(it => `<div class="py-1 border-b border-slate-800/60"><span class="font-semibold text-slate-200">${formatHumanShort(it.date)}:</span> <span class="${it.status === "due" ? "text-emerald-300 font-bold" : it.status === "skipped" ? "text-amber-300" : "text-slate-300"}">${it.label}</span></div>`).join("");
     }
     function toggleBreakdown() { document.getElementById("res-breakdown-list").classList.toggle("hidden"); document.getElementById("breakdown-chevron").classList.toggle("rotate-180"); }
-    function getCalcTextSummary() { if (!calcState.lastResult) return ""; const r = calcState.lastResult; return [`⚖️ CÁLCULO PROCESAL - OSEJOLEXPLAZOS`, calcState.concept ? `• Actuación: ${calcState.concept}` : null, `• Base: ${formatHumanLong(calcState.startDate)}`, `• Inicio: ${formatHumanLong(r.firstEffectiveDate)}`, `• VENCIMIENTO: ${formatHumanLong(r.dueDateStr)} (${calcState.hour})`].filter(Boolean).join("\n"); }
+    function getCalcTextSummary() { if (!calcState.lastResult) return ""; const r = calcState.lastResult; const NL = String.fromCharCode(10); return [`⚖️ CÁLCULO PROCESAL - OSEJOLEXPLAZOS`, calcState.concept ? `• Actuación: ${calcState.concept}` : null, `• Base: ${formatHumanLong(calcState.startDate)}`, `• Inicio: ${formatHumanLong(r.firstEffectiveDate)}`, `• VENCIMIENTO: ${formatHumanLong(r.dueDateStr)} (${calcState.hour})`].filter(Boolean).join(NL); }
     function copyCalcSummary() { navigator.clipboard?.writeText(getCalcTextSummary()).then(() => showToast("Detalle copiado")).catch(() => showToast("Copiado")); }
     function exportCalcToICS() { if (!calcState.lastResult) return; downloadICSFile({ filename: `vencimiento-${calcState.lastResult.dueDateStr}.ics`, title: `⚖️ VENCE: ${calcState.concept || "Término Judicial"}`, description: getCalcTextSummary(), dateStr: calcState.lastResult.dueDateStr, hourStr: calcState.hour }); }
     function openCausaFromCalc() {
@@ -1218,17 +1251,115 @@
     function deleteOficio(id) { appState.oficios = appState.oficios.filter(x => x.id !== id); saveState(); renderOficios(); showToast("Oficio eliminado"); }
 
     function renderRecesoUI() {
-      document.getElementById("receso-toggle").checked = !!appState.receso.active;
-      document.getElementById("receso-badge-calc").classList.toggle("hidden", !appState.receso.active);
-      document.getElementById("receso-start").value = appState.receso.start;
-      document.getElementById("receso-end").value = appState.receso.end;
-      const isCosta = appState.receso.region === "costa";
-      document.getElementById("preset-sierra").className = !isCosta ? "py-2 px-2.5 rounded-xl border border-[#1D4ED8] bg-blue-50 text-[#1D4ED8] text-xs font-bold text-left transition" : "py-2 px-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold text-left transition";
-      document.getElementById("preset-costa").className = isCosta ? "py-2 px-2.5 rounded-xl border border-[#1D4ED8] bg-blue-50 text-[#1D4ED8] text-xs font-bold text-left transition" : "py-2 px-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold text-left transition";
+      appState.recesos = normalizeRecesos(appState);
+      const activeCount = appState.recesos.filter(r => r.active).length;
+      const calcBadge = document.getElementById("receso-badge-calc");
+      if (calcBadge) {
+        calcBadge.classList.toggle("hidden", activeCount === 0);
+        calcBadge.textContent = activeCount > 1 ? `${activeCount} Recesos Activos` : "Receso Judicial Activo";
+      }
+      const sumBadge = document.getElementById("recesos-active-summary");
+      if (sumBadge) {
+        sumBadge.textContent = activeCount === 1 ? "1 activo" : `${activeCount} activos`;
+        sumBadge.className = activeCount > 0
+          ? "shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200"
+          : "shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200";
+      }
+      const container = document.getElementById("recesos-list");
+      if (!container) return;
+      container.innerHTML = appState.recesos.map(r => `
+        <div class="rounded-xl p-3 border ${r.active ? "bg-amber-50/40 border-amber-300" : "bg-slate-50 border-slate-200"} space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-extrabold text-slate-900">${escapeHtml(r.name)}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${r.active ? "bg-amber-100 text-amber-800" : "bg-slate-200/80 text-slate-600"}">${r.active ? "Activo" : "Inactivo"}</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">${formatHumanShort(r.start)} al ${formatHumanShort(r.end)}</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <label class="relative inline-flex items-center cursor-pointer" title="Activar o desactivar este receso">
+                <input type="checkbox" ${r.active ? "checked" : ""} onchange="toggleRecesoItem('${r.id}', this.checked)" class="sr-only peer">
+                <div class="w-10 h-5 bg-slate-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#D97706]"></div>
+              </label>
+              ${!r.builtin ? `<button type="button" onclick="deleteRecesoItem('${r.id}')" title="Eliminar receso" class="px-1.5 py-1 rounded-lg bg-red-50 text-red-600 text-xs font-bold">✕</button>` : ""}
+            </div>
+          </div>
+          <div class="grid grid-cols-12 gap-2 items-end">
+            <div class="col-span-5">
+              <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Inicio</label>
+              <input type="date" id="receso-start-${r.id}" value="${escapeHtml(r.start)}" onchange="updateRecesoItemDates('${r.id}', false)" class="w-full h-9 px-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-900">
+            </div>
+            <div class="col-span-5">
+              <label class="block text-[10px] font-semibold text-slate-600 mb-0.5">Fin</label>
+              <input type="date" id="receso-end-${r.id}" value="${escapeHtml(r.end)}" onchange="updateRecesoItemDates('${r.id}', false)" class="w-full h-9 px-2 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-900">
+            </div>
+            <div class="col-span-2">
+              <button type="button" onclick="updateRecesoItemDates('${r.id}', true)" title="Guardar fechas" class="w-full h-9 rounded-lg bg-[#1D4ED8] hover:bg-blue-700 text-white text-[11px] font-bold transition">OK</button>
+            </div>
+          </div>
+        </div>
+      `).join("");
     }
-    function toggleReceso(c) { appState.receso.active = c; saveState(); renderRecesoUI(); runCalculation(); }
-    function applyRecesoPreset(r) { const y = new Date().getFullYear(); appState.receso = { active: true, region: r, start: r === "sierra" ? `${y}-08-01` : `${y}-03-17`, end: r === "sierra" ? `${y}-08-15` : `${y}-03-31` }; saveState(); renderRecesoUI(); runCalculation(); }
-    function saveRecesoDates() { appState.receso.start = document.getElementById("receso-start").value; appState.receso.end = document.getElementById("receso-end").value; saveState(); runCalculation(); }
+
+    function toggleRecesoItem(id, checked) {
+      const r = (appState.recesos || []).find(x => x.id === id);
+      if (!r) return;
+      r.active = !!checked;
+      saveState();
+      renderRecesoUI();
+      runCalculation();
+      showToast(r.active ? `Receso activado: ${r.name}` : `Receso desactivado: ${r.name}`);
+    }
+
+    function updateRecesoItemDates(id, notify = true) {
+      const r = (appState.recesos || []).find(x => x.id === id);
+      if (!r) return;
+      const startVal = document.getElementById(`receso-start-${id}`)?.value;
+      const endVal = document.getElementById(`receso-end-${id}`)?.value;
+      if (!startVal || !endVal) {
+        if (notify) showToast("Selecciona fecha de inicio y fin", "error");
+        return;
+      }
+      if (endVal < startVal) {
+        if (notify) showToast("La fecha final no puede ser menor a la inicial", "error");
+        return;
+      }
+      r.start = startVal;
+      r.end = endVal;
+      saveState();
+      renderRecesoUI();
+      runCalculation();
+      if (notify) showToast("Fechas del receso guardadas");
+    }
+
+    function addCustomReceso(e) {
+      e.preventDefault();
+      const name = document.getElementById("new-receso-name").value.trim();
+      const start = document.getElementById("new-receso-start").value;
+      const end = document.getElementById("new-receso-end").value;
+      if (!name || !start || !end) return;
+      if (end < start) {
+        showToast("La fecha final no puede ser menor a la inicial", "error");
+        return;
+      }
+      appState.recesos.push({ id: "receso-" + Date.now(), name, start, end, active: true, builtin: false });
+      document.getElementById("new-receso-name").value = "";
+      document.getElementById("new-receso-start").value = "";
+      document.getElementById("new-receso-end").value = "";
+      saveState();
+      renderRecesoUI();
+      runCalculation();
+      showToast("Receso judicial agregado");
+    }
+
+    function deleteRecesoItem(id) {
+      appState.recesos = (appState.recesos || []).filter(x => x.id !== id);
+      saveState();
+      renderRecesoUI();
+      runCalculation();
+      showToast("Receso eliminado");
+    }
     function addCustomHoliday(e) { e.preventDefault(); const d = document.getElementById("new-holiday-date").value, n = document.getElementById("new-holiday-name").value.trim(); if (!d || !n) return; appState.holidays.push({ id: "local-" + Date.now(), date: d, name: n, type: "Local", active: true }); document.getElementById("new-holiday-name").value = ""; saveState(); renderHolidays(); runCalculation(); showToast("Feriado agregado"); }
     function toggleHolidayActive(id) { const h = appState.holidays.find(x => x.id === id); if (h) { h.active = !h.active; saveState(); renderHolidays(); runCalculation(); } }
     function deleteHoliday(id) { appState.holidays = appState.holidays.filter(x => x.id !== id); saveState(); renderHolidays(); runCalculation(); }
@@ -1239,7 +1370,7 @@
     }
 
     function exportBackupJSON() { triggerDownload(JSON.stringify(appState, null, 2), `osejolexplazos-${getLocalTodayStr()}.json`, "application/json"); }
-    function exportBackupCSV() { const rows = [["TIPO","NUMERO","MATERIA","TIPO_JUICIO","PARTES","ACTUACION","VENCIMIENTO","ESTADO"], ...appState.causas.map(c => ["CAUSA", c.numero, c.materia, c.tipoJuicio || "", `${c.actor} vs ${c.demandado}`, c.actuacion, c.vencimiento, c.cumplida ? "Cumplida" : "Pendiente"])]; triggerDownload("\uFEFF" + rows.map(r => r.map(x => `"${String(x||"").replace(/"/g,'""')}"`).join(",")).join("\n"), `osejolexplazos-${getLocalTodayStr()}.csv`, "text/csv;charset=utf-8;"); }
+    function exportBackupCSV() { const BOM = String.fromCharCode(0xFEFF); const NL = String.fromCharCode(10); const rows = [["TIPO","NUMERO","MATERIA","TIPO_JUICIO","PARTES","ACTUACION","VENCIMIENTO","ESTADO"], ...appState.causas.map(c => ["CAUSA", c.numero, c.materia, c.tipoJuicio || "", `${c.actor} vs ${c.demandado}`, c.actuacion, c.vencimiento, c.cumplida ? "Cumplida" : "Pendiente"])]; triggerDownload(BOM + rows.map(r => r.map(x => `"${String(x||"").replace(/"/g,'""')}"`).join(",")).join(NL), `osejolexplazos-${getLocalTodayStr()}.csv`, "text/csv;charset=utf-8;"); }
     function importBackupJSON(e) {
       const f = e.target.files?.[0];
       if (!f) return;
@@ -1248,7 +1379,7 @@
         try {
           const p = JSON.parse(ev.target.result);
           if (Array.isArray(p.holidays) && p.holidays.length) appState.holidays = p.holidays;
-          if (p.receso) appState.receso = p.receso;
+          appState.recesos = normalizeRecesos(p);
           if (Array.isArray(p.causas)) appState.causas = p.causas.map(normalizeCausa);
           if (Array.isArray(p.oficios)) appState.oficios = p.oficios;
           saveState(); renderRecesoUI(); renderHolidays(); renderCausas(); renderOficios(); runCalculation();
@@ -1260,7 +1391,9 @@
     }
     function downloadICSFile({ filename, title, description, dateStr, hourStr }) {
       const cd = dateStr.replace(/-/g, ""), [hh, mm] = (hourStr || "17:00").split(":");
-      const ics = ["BEGIN:VCALENDAR","VERSION:2.0","BEGIN:VEVENT",`DTSTART:${cd}T${hh}${mm}00`,`DTEND:${cd}T${String(Math.min(23, parseInt(hh,10)+1)).padStart(2,"0")}${mm}00`,`SUMMARY:${title}`,`DESCRIPTION:${description.replace(/\n/g,"\\n")}`,"END:VEVENT","END:VCALENDAR"].join("\r\n");
+      const CRLF = String.fromCharCode(13, 10);
+      const cleanDesc = String(description || "").split(String.fromCharCode(10)).join("\\n");
+      const ics = ["BEGIN:VCALENDAR","VERSION:2.0","BEGIN:VEVENT",`DTSTART:${cd}T${hh}${mm}00`,`DTEND:${cd}T${String(Math.min(23, parseInt(hh,10)+1)).padStart(2,"0")}${mm}00`,`SUMMARY:${title}`,`DESCRIPTION:${cleanDesc}`,"END:VEVENT","END:VCALENDAR"].join(CRLF);
       triggerDownload(ics, filename, "text/calendar;charset=utf-8"); showToast("Evento .ics descargado");
     }
 
