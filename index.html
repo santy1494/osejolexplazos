@@ -420,7 +420,7 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- PESTAÑA 5: SINCRONIZACIÓN Y RESPALDOS                               -->
+    <!-- PESTAÑA 5: SINCRONIZACIÓN, PRIVACIDAD Y RESPALDOS                  -->
     <!-- =================================================================== -->
     <section id="tab-sincronizacion" class="tab-view hidden space-y-4">
 
@@ -449,9 +449,25 @@
           <span id="drive-sync-dot" class="w-2.5 h-2.5 rounded-full bg-slate-300 mt-1.5 shrink-0"></span>
         </div>
 
+        <!-- Aceptación de Política de Privacidad y Responsabilidad (LOPDP) -->
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-800">Protección de Datos y Responsabilidad</span>
+            <button type="button" onclick="openPrivacyModal()" class="text-[11px] font-bold text-[#1D4ED8] hover:underline">
+              Leer Política de Privacidad
+            </button>
+          </div>
+          <label class="flex items-start gap-2 cursor-pointer select-none pt-0.5">
+            <input type="checkbox" id="privacy-accept-checkbox" onchange="handlePrivacyAcceptanceChange(this.checked)" class="mt-0.5 w-4 h-4 accent-[#1D4ED8] rounded cursor-pointer shrink-0">
+            <span class="text-[11px] text-slate-600 leading-snug">
+              He leído y acepto la <button type="button" onclick="openPrivacyModal()" class="font-bold text-slate-800 underline">Política de Privacidad</button>. Asumo la responsabilidad por los datos que registre y comprendo que la conexión a Google Drive se rige por mi cuenta y las políticas de Google.
+            </span>
+          </label>
+        </div>
+
         <!-- Vista cuando NO ha iniciado sesión -->
-        <div id="google-logged-out-box" class="space-y-3 pt-1">
-          <button type="button" onclick="handleGoogleSignIn()" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-800 text-xs font-extrabold border border-slate-300 shadow-sm flex items-center justify-center gap-2.5 transition">
+        <div id="google-logged-out-box" class="space-y-2 pt-1">
+          <button type="button" id="btn-google-signin" onclick="handleGoogleSignIn()" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-800 text-xs font-extrabold border border-slate-300 shadow-sm flex items-center justify-center gap-2.5 transition disabled:opacity-50 disabled:cursor-not-allowed">
             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
               <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
               <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.13H1.02v3.14C3.05 21.2 7.24 24 12 24Z"/>
@@ -460,6 +476,9 @@
             </svg>
             Iniciar sesión con Google
           </button>
+          <p id="privacy-lock-hint" class="text-[10px] text-amber-700 font-semibold text-center">
+            Marca la casilla de aceptación para habilitar el inicio de sesión con Google.
+          </p>
         </div>
 
         <!-- Vista cuando SÍ inició sesión -->
@@ -748,6 +767,54 @@
   </div>
 
   <!-- ===================================================================== -->
+  <!-- MODAL 4: POLÍTICA DE PRIVACIDAD Y RESPONSABILIDAD (LOPDP ECUADOR)   -->
+  <!-- ===================================================================== -->
+  <div id="modal-privacidad" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-[#0F172A] text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-extrabold">Política de Privacidad y Aviso Legal</h3>
+          <p class="text-[11px] text-amber-400 font-semibold">OsejoLexPlazos · Referencia LOPDP Ecuador</p>
+        </div>
+        <button type="button" onclick="closePrivacyModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path d="M18 6 6 18M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <div class="p-5 overflow-y-auto space-y-3 text-xs text-slate-700 leading-relaxed flex-1">
+        <p class="font-bold text-slate-900">1. Naturaleza de la herramienta y almacenamiento local</p>
+        <p>
+          OsejoLexPlazos es una aplicación de apoyo para el cálculo de términos y plazos procesales y el seguimiento personal de causas y oficios. Los registros que ingresas se almacenan localmente en el navegador o dispositivo que utilizas (almacenamiento local). El desarrollador no opera servidores centrales de expedientes ni recopila o comercializa los datos procesales ingresados por los usuarios.
+        </p>
+
+        <p class="font-bold text-slate-900">2. Responsabilidad sobre datos personales y procesales (LOPDP)</p>
+        <p>
+          Cada usuario (abogado, asistente o profesional) es exclusivamente responsable de la licitud, exactitud, pertinencia, resguardo y confidencialidad de los datos personales, nombres de partes, números de causa, oficios o providencias que incorpore en la aplicación, así como de cumplir con las obligaciones que le correspondan conforme a la Ley Orgánica de Protección de Datos Personales (LOPDP) del Ecuador y normas de secreto profesional.
+        </p>
+
+        <p class="font-bold text-slate-900">3. Conexión opcional con Google Drive</p>
+        <p>
+          La sincronización en la nube es opcional y se realiza directamente entre tu navegador y tu propia cuenta de Google mediante autorización OAuth con el permiso limitado a archivos creados por la aplicación (<em>drive.file</em>), generando únicamente un archivo de respaldo en tu Google Drive. El tratamiento de los datos de tu cuenta y el almacenamiento en la nube se rigen directamente por los Términos y Políticas de Privacidad de Google.
+        </p>
+
+        <p class="font-bold text-slate-900">4. Alcance orientativo del cómputo</p>
+        <p>
+          Los cálculos de términos, plazos, feriados y vacancias son referenciales. Es deber de cada profesional verificar cada providencia, notificación electrónica, traslado de feriado o disposición administrativa emitida por la autoridad competente antes del vencimiento.
+        </p>
+      </div>
+
+      <div class="p-4 border-t border-slate-100 bg-slate-50 flex gap-2">
+        <button type="button" onclick="acceptPrivacyFromModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-[#1D4ED8] hover:bg-blue-700 text-white text-xs font-extrabold transition">
+          Aceptar y continuar
+        </button>
+        <button type="button" onclick="closePrivacyModal()" class="py-2.5 px-4 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
   <!-- LÓGICA DE APLICACIÓN (MOTOR PROCESAL, DATOS Y GOOGLE SIGN-IN DRIVE)   -->
   <!-- ===================================================================== -->
   <script>
@@ -782,7 +849,7 @@
 
         if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
           const swCode = `
-            const CACHE_NAME = 'osejolexplazos-cache-v3';
+            const CACHE_NAME = 'osejolexplazos-cache-v4';
             self.addEventListener('install', (e) => self.skipWaiting());
             self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
             self.addEventListener('fetch', (e) => {
@@ -954,11 +1021,14 @@
     }
 
     // -----------------------------------------------------------------------
-    // 4. ESTADO GLOBAL, LOCALSTORAGE Y SINCRONIZACIÓN GOOGLE OAUTH + DRIVE
+    // 4. ESTADO GLOBAL, PRIVACIDAD, LOCALSTORAGE Y GOOGLE OAUTH + DRIVE
     // -----------------------------------------------------------------------
     const STORAGE_KEY = "osejolexplazos_ec_v1";
     const GOOGLE_SESSION_KEY = "osejolexplazos_google_session_v1";
+    const PRIVACY_ACCEPTED_KEY = "osejolexplazos_privacy_accepted_v1";
     const DRIVE_BACKUP_FILENAME = "OsejoLexPlazos_Respaldo.json";
+
+    let privacyAccepted = false;
 
     let googleAuth = {
       accessToken: "",
@@ -995,6 +1065,48 @@
 
     let currentCausaFilter = "todas";
     let currentOficioFilter = "todos";
+
+    function openPrivacyModal() {
+      document.getElementById("modal-privacidad").classList.remove("hidden");
+    }
+
+    function closePrivacyModal() {
+      document.getElementById("modal-privacidad").classList.add("hidden");
+    }
+
+    function acceptPrivacyFromModal() {
+      privacyAccepted = true;
+      localStorage.setItem(PRIVACY_ACCEPTED_KEY, "1");
+      const cb = document.getElementById("privacy-accept-checkbox");
+      if (cb) cb.checked = true;
+      updatePrivacyLockUI();
+      closePrivacyModal();
+      showToast("Política de Privacidad aceptada");
+    }
+
+    function handlePrivacyAcceptanceChange(checked) {
+      privacyAccepted = !!checked;
+      if (privacyAccepted) {
+        localStorage.setItem(PRIVACY_ACCEPTED_KEY, "1");
+      } else {
+        localStorage.removeItem(PRIVACY_ACCEPTED_KEY);
+      }
+      updatePrivacyLockUI();
+    }
+
+    function loadPrivacyAcceptance() {
+      privacyAccepted = localStorage.getItem(PRIVACY_ACCEPTED_KEY) === "1";
+      const cb = document.getElementById("privacy-accept-checkbox");
+      if (cb) cb.checked = privacyAccepted;
+      updatePrivacyLockUI();
+    }
+
+    function updatePrivacyLockUI() {
+      const btn = document.getElementById("btn-google-signin");
+      const hint = document.getElementById("privacy-lock-hint");
+      if (btn) btn.disabled = !privacyAccepted;
+      if (hint) hint.classList.toggle("hidden", privacyAccepted);
+    }
 
     function loadGoogleSession() {
       try {
@@ -1047,6 +1159,10 @@
     }
 
     function handleGoogleSignIn() {
+      if (!privacyAccepted) {
+        showToast("Primero acepta la Política de Privacidad", "error");
+        return;
+      }
       if (!GOOGLE_CLIENT_ID) {
         showToast("Falta configurar GOOGLE_CLIENT_ID en el código", "error");
         return;
@@ -1089,6 +1205,7 @@
         navBadge.classList.add("hidden");
         setDriveStatus("Desconectado", "slate");
       }
+      updatePrivacyLockUI();
     }
 
     function setDriveStatus(text, color = "emerald") {
@@ -1105,7 +1222,7 @@
       if (googleAuth.accessToken && Date.now() < googleAuth.expiresAt - 60000) {
         return googleAuth.accessToken;
       }
-      if (!googleAuth.connected || !GOOGLE_CLIENT_ID) return null;
+      if (!googleAuth.connected || !privacyAccepted || !GOOGLE_CLIENT_ID) return null;
       if (!googleTokenClient) initGoogleIdentity();
       if (!googleTokenClient) return null;
 
@@ -1167,7 +1284,7 @@
     }
 
     async function pushToGoogleDrive(manual = false) {
-      if (!googleAuth.connected) return;
+      if (!googleAuth.connected || !privacyAccepted) return;
       const token = await ensureValidToken(manual);
       if (!token) {
         setDriveStatus("Toca 'Sincronizar ahora' para renovar sesión", "amber");
@@ -1187,7 +1304,7 @@
     }
 
     async function syncWithGoogleDrive(manual = false) {
-      if (!googleAuth.connected) return;
+      if (!googleAuth.connected || !privacyAccepted) return;
       const token = await ensureValidToken(manual);
       if (!token) {
         setDriveStatus("Sesión expirada · Pulsa 'Sincronizar ahora'", "amber");
@@ -1276,7 +1393,7 @@
         }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         updateGlobalBadges();
-        if (!skipCloudPush && googleAuth.connected) {
+        if (!skipCloudPush && googleAuth.connected && privacyAccepted) {
           clearTimeout(drivePushTimer);
           drivePushTimer = setTimeout(() => pushToGoogleDrive(false), 1200);
         }
@@ -2572,7 +2689,10 @@
         renderRecesoUI();
         renderHolidays();
       }
-      if (tabName === "sincronizacion") updateGoogleSyncUI();
+      if (tabName === "sincronizacion") {
+        loadPrivacyAcceptance();
+        updateGoogleSyncUI();
+      }
     }
 
     function updateGlobalBadges() {
@@ -2675,6 +2795,7 @@
     // -----------------------------------------------------------------------
     window.addEventListener("DOMContentLoaded", () => {
       loadState();
+      loadPrivacyAcceptance();
       loadGoogleSession();
 
       const todayStr = getLocalTodayStr();
@@ -2693,11 +2814,11 @@
 
       setTimeout(() => {
         initGoogleIdentity();
-        if (googleAuth.connected) syncWithGoogleDrive(false);
+        if (googleAuth.connected && privacyAccepted) syncWithGoogleDrive(false);
       }, 600);
 
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && googleAuth.connected) {
+        if (document.visibilityState === "visible" && googleAuth.connected && privacyAccepted) {
           syncWithGoogleDrive(false);
         }
       });
