@@ -80,10 +80,13 @@
       to { opacity: 1; transform: translateY(0); }
     }
     .pb-safe-nav {
-      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+      padding-bottom: calc(8.25rem + env(safe-area-inset-bottom, 0px));
     }
     .bottom-nav-safe {
       padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .ad-float-pos {
+      bottom: calc(4.45rem + env(safe-area-inset-bottom, 0px));
     }
   </style>
 </head>
@@ -528,6 +531,22 @@
   </main>
 
   <!-- ===================================================================== -->
+  <!-- BANNER PUBLICITARIO DISCRETO INFERIOR IZQUIERDO (CERRABLE)            -->
+  <!-- ===================================================================== -->
+  <aside id="floating-ad-box" aria-label="Espacio publicitario" class="fixed left-3 ad-float-pos z-20 max-w-[270px] bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-md rounded-xl px-2.5 py-2 flex items-center gap-2 transition-all">
+    <a href="https://osejoabogados.com" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-0 text-left group">
+      <div class="flex items-center gap-1">
+        <span class="text-[9px] font-bold uppercase tracking-wider px-1 py-0.2 rounded bg-slate-100 text-slate-500">Anuncio</span>
+        <span class="text-[11px] font-extrabold text-[#0F172A] truncate group-hover:text-[#1D4ED8]">Osejo &amp; Asociados</span>
+      </div>
+      <p class="text-[10px] text-slate-500 leading-tight truncate mt-0.5">Asesoría Civil, Inmobiliaria y Contratos</p>
+    </a>
+    <button type="button" onclick="dismissFloatingAd()" title="Cerrar anuncio" class="shrink-0 w-5 h-5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center text-[11px] font-bold">
+      ✕
+    </button>
+  </aside>
+
+  <!-- ===================================================================== -->
   <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA (5 PESTAÑAS)                         -->
   <!-- ===================================================================== -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] bottom-nav-safe">
@@ -595,9 +614,11 @@
               <option value="Laboral">Laboral</option>
               <option value="Familia / Niñez">Familia / Niñez</option>
               <option value="Penal">Penal (COIP)</option>
+              <option value="Tributario">Tributario</option>
               <option value="Contencioso Administrativo">Contencioso Admin.</option>
               <option value="Constitucional">Constitucional</option>
               <option value="Inquilinato">Inquilinato</option>
+              <option value="Otra materia">Otra materia</option>
             </select>
           </div>
         </div>
@@ -642,7 +663,17 @@
           <input type="text" id="causa-regla" placeholder="Ej. 15 días término - Procedimiento Sumario" class="w-full h-10 px-3 rounded-xl border border-slate-300 font-medium text-slate-700">
         </div>
 
-        <div class="pt-2 flex gap-2">
+        <!-- Aviso y Aceptación LOPDP al Guardar Causa -->
+        <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/90">
+          <label class="flex items-start gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="causa-privacy-checkbox" onchange="handlePrivacyAcceptanceChange(this.checked)" class="mt-0.5 w-4 h-4 accent-[#1D4ED8] rounded cursor-pointer shrink-0">
+            <span class="text-[11px] text-slate-600 leading-snug">
+              He leído y acepto la <button type="button" onclick="openPrivacyModal()" class="font-bold text-[#1D4ED8] underline">Política de Privacidad</button> y asumo la responsabilidad por los datos personales y procesales registrados conforme a la LOPDP.
+            </span>
+          </label>
+        </div>
+
+        <div class="pt-1 flex gap-2">
           <button type="button" onclick="closeCausaModal()" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold">Cancelar</button>
           <button type="submit" class="flex-1 py-3 rounded-xl bg-[#0F172A] text-white font-bold shadow-md">Guardar Causa</button>
         </div>
@@ -758,7 +789,17 @@
           </select>
         </div>
 
-        <div class="pt-2 flex gap-2">
+        <!-- Aviso y Aceptación LOPDP al Guardar Oficio -->
+        <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/90">
+          <label class="flex items-start gap-2 cursor-pointer select-none">
+            <input type="checkbox" id="oficio-privacy-checkbox" onchange="handlePrivacyAcceptanceChange(this.checked)" class="mt-0.5 w-4 h-4 accent-[#1D4ED8] rounded cursor-pointer shrink-0">
+            <span class="text-[11px] text-slate-600 leading-snug">
+              He leído y acepto la <button type="button" onclick="openPrivacyModal()" class="font-bold text-[#1D4ED8] underline">Política de Privacidad</button> y asumo la responsabilidad por los datos registrados conforme a la LOPDP.
+            </span>
+          </label>
+        </div>
+
+        <div class="pt-1 flex gap-2">
           <button type="button" onclick="closeOficioModal()" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold">Cancelar</button>
           <button type="submit" class="flex-1 py-3 rounded-xl bg-[#1D4ED8] text-white font-bold shadow-md">Guardar Oficio</button>
         </div>
@@ -849,7 +890,7 @@
 
         if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
           const swCode = `
-            const CACHE_NAME = 'osejolexplazos-cache-v4';
+            const CACHE_NAME = 'osejolexplazos-cache-v6';
             self.addEventListener('install', (e) => self.skipWaiting());
             self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
             self.addEventListener('fetch', (e) => {
@@ -927,7 +968,7 @@
     }
 
     // -----------------------------------------------------------------------
-    // 3. DATOS PRECARGADOS (Feriados Ecuador 2026-2027, Atajos, Ejemplos)
+    // 3. DATOS PRECARGADOS (Feriados Ecuador 2026-2027, Atajos, Estado Inicial)
     // -----------------------------------------------------------------------
     const DEFAULT_HOLIDAYS = [
       { id: "ec-2026-01", date: "2026-01-01", name: "Año Nuevo", type: "Nacional", active: true },
@@ -962,61 +1003,14 @@
       { id: "sc-15", mode: "termino", amount: 15, label: "15 días (Término)", desc: "Contestación Sumario / Ejecutivo" },
       { id: "sc-30", mode: "termino", amount: 30, label: "30 días (Término)", desc: "Contestación Ordinario / Casación" },
       { id: "sc-coa", mode: "termino", amount: 10, label: "10 días (Término)", desc: "Impugnación / Reclamo Administrativo (COA)" },
-      { id: "sc-coip", mode: "plazo", amount: 90, label: "90 días (Plazo)", desc: "Instrucción Fiscal (COIP)" }
+      { id: "sc-coip", mode: "plazo", amount: 90, label: "90 días (Plazo)", desc: "Instrucción Fiscal (COIP)" },
+      { id: "sc-trib", mode: "termino", amount: 60, label: "60 días (Término)", desc: "Impugnación Tributaria (Art. 306 COGEP)" }
     ];
 
     function buildInitialSampleData() {
-      const today = parseDate(getLocalTodayStr());
-      const urgentDate = formatDateStr(addDays(today, 2));
-      const futureDate = formatDateStr(addDays(today, 11));
-      const oficioStart = formatDateStr(addDays(today, -4));
-
       return {
-        causas: [
-          {
-            id: "causa-demo-1",
-            numero: "10333-2026-00412",
-            materia: "Civil",
-            unidad: "Unidad Judicial Civil con sede en el cantón Ibarra",
-            actor: "Comercial Andina S.A.",
-            demandado: "Carlos Alberto Mendoza",
-            actuacion: "Presentar escrito de contestación y anuncio de prueba (Ejecutivo)",
-            vencimiento: urgentDate,
-            hora: "17:00",
-            regla: "15 días término - Procedimiento Ejecutivo (COGEP)",
-            cumplida: false,
-            notas: [
-              { fecha: formatDateStr(addDays(today, -3)), texto: "Citado en persona; revisado pagaré a la orden y tabla de amortización." }
-            ]
-          },
-          {
-            id: "causa-demo-2",
-            numero: "17204-2026-01895",
-            materia: "Familia / Niñez",
-            unidad: "Unidad Judicial de Familia, Mujer, Niñez y Adolescencia",
-            actor: "María Fernanda Viteri",
-            demandado: "Jorge Luis Paredes",
-            actuacion: "Fundamentar recurso de apelación respecto a resolución de alimentos",
-            vencimiento: futureDate,
-            hora: "23:59",
-            regla: "5 días término - Apelación Niñez y Adolescencia",
-            cumplida: false,
-            notas: []
-          }
-        ],
-        oficios: [
-          {
-            id: "oficio-demo-1",
-            numero: "OF-UJC-2026-0891",
-            proceso: "10333-2026-00412",
-            institucion: "Registro de la Propiedad",
-            asunto: "Inscripción de prohibición de enajenar bien inmueble",
-            entrega: oficioStart,
-            dias: 5,
-            tipo: "termino",
-            estado: "En espera"
-          }
-        ]
+        causas: [],
+        oficios: []
       };
     }
 
@@ -1066,6 +1060,11 @@
     let currentCausaFilter = "todas";
     let currentOficioFilter = "todos";
 
+    function dismissFloatingAd() {
+      const ad = document.getElementById("floating-ad-box");
+      if (ad) ad.classList.add("hidden");
+    }
+
     function openPrivacyModal() {
       document.getElementById("modal-privacidad").classList.remove("hidden");
     }
@@ -1074,11 +1073,17 @@
       document.getElementById("modal-privacidad").classList.add("hidden");
     }
 
+    function syncAllPrivacyCheckboxes() {
+      ["privacy-accept-checkbox", "causa-privacy-checkbox", "oficio-privacy-checkbox"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.checked = privacyAccepted;
+      });
+    }
+
     function acceptPrivacyFromModal() {
       privacyAccepted = true;
       localStorage.setItem(PRIVACY_ACCEPTED_KEY, "1");
-      const cb = document.getElementById("privacy-accept-checkbox");
-      if (cb) cb.checked = true;
+      syncAllPrivacyCheckboxes();
       updatePrivacyLockUI();
       closePrivacyModal();
       showToast("Política de Privacidad aceptada");
@@ -1091,13 +1096,13 @@
       } else {
         localStorage.removeItem(PRIVACY_ACCEPTED_KEY);
       }
+      syncAllPrivacyCheckboxes();
       updatePrivacyLockUI();
     }
 
     function loadPrivacyAcceptance() {
       privacyAccepted = localStorage.getItem(PRIVACY_ACCEPTED_KEY) === "1";
-      const cb = document.getElementById("privacy-accept-checkbox");
-      if (cb) cb.checked = privacyAccepted;
+      syncAllPrivacyCheckboxes();
       updatePrivacyLockUI();
     }
 
@@ -2058,6 +2063,7 @@
       document.getElementById("causa-vencimiento").value = getLocalTodayStr();
       document.getElementById("causa-hora").value = "17:00";
       document.getElementById("causa-regla").value = "";
+      syncAllPrivacyCheckboxes();
       document.getElementById("modal-causa").classList.remove("hidden");
     }
 
@@ -2079,11 +2085,19 @@
       document.getElementById("causa-vencimiento").value = c.vencimiento;
       document.getElementById("causa-hora").value = c.hora || "17:00";
       document.getElementById("causa-regla").value = c.regla || "";
+      syncAllPrivacyCheckboxes();
       document.getElementById("modal-causa").classList.remove("hidden");
     }
 
     function saveCausaForm(e) {
       e.preventDefault();
+      const cb = document.getElementById("causa-privacy-checkbox");
+      if (!cb || !cb.checked) {
+        showToast("Debes aceptar la Política de Privacidad para guardar", "error");
+        return;
+      }
+      handlePrivacyAcceptanceChange(true);
+
       const id = document.getElementById("causa-id").value;
       const payload = {
         numero: document.getElementById("causa-numero").value.trim(),
@@ -2338,6 +2352,7 @@
       document.getElementById("oficio-tipo").value = "termino";
       document.getElementById("oficio-estado").value = "Enviado";
       previewOficioDeadline();
+      syncAllPrivacyCheckboxes();
       document.getElementById("modal-oficio").classList.remove("hidden");
     }
 
@@ -2367,11 +2382,19 @@
       document.getElementById("oficio-tipo").value = o.tipo;
       document.getElementById("oficio-estado").value = o.estado;
       previewOficioDeadline();
+      syncAllPrivacyCheckboxes();
       document.getElementById("modal-oficio").classList.remove("hidden");
     }
 
     function saveOficioForm(e) {
       e.preventDefault();
+      const cb = document.getElementById("oficio-privacy-checkbox");
+      if (!cb || !cb.checked) {
+        showToast("Debes aceptar la Política de Privacidad para guardar", "error");
+        return;
+      }
+      handlePrivacyAcceptanceChange(true);
+
       const id = document.getElementById("oficio-id").value;
       const payload = {
         numero: document.getElementById("oficio-numero").value.trim(),
