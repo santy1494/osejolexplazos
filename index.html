@@ -17,6 +17,9 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230F172A'/%3E%3Cpath d='M256 96v320M144 168h224M144 168l-48 112c0 26.5 21.5 48 48 48s48-21.5 48-48l-48-112zm224 0l-48 112c0 26.5 21.5 48 48 48s48-21.5 48-48l-48-112zM176 416h160' stroke='%23D97706' stroke-width='28' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='112' fill='%230F172A'/%3E%3Cpath d='M256 96v320M144 168h224M144 168l-48 112c0 26.5 21.5 48 48 48s48-21.5 48-48l-48-112zm224 0l-48 112c0 26.5 21.5 48 48 48s48-21.5 48-48l-48-112zM176 416h160' stroke='%23D97706' stroke-width='28' stroke-linecap='round' stroke-linejoin='round' fill='none'/%3E%3C/svg%3E">
 
+  <!-- Google Identity Services (Inicio de sesión oficial con Google) -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
@@ -336,13 +339,13 @@
     </section>
 
     <!-- =================================================================== -->
-    <!-- PESTAÑA 4: FERIADOS Y AJUSTES                                       -->
+    <!-- PESTAÑA 4: FERIADOS Y RECESO JUDICIAL                               -->
     <!-- =================================================================== -->
     <section id="tab-ajustes" class="tab-view hidden space-y-4">
 
       <div>
-        <h2 class="text-lg font-extrabold text-slate-900">Feriados y Configuración</h2>
-        <p class="text-xs text-slate-500">Calendario judicial Ecuador, receso y respaldos</p>
+        <h2 class="text-lg font-extrabold text-slate-900">Feriados y Receso Judicial</h2>
+        <p class="text-xs text-slate-500">Días inhábiles nacionales, cantonales y vacancia</p>
       </div>
 
       <!-- Configuración de Receso Judicial (COFJ) -->
@@ -414,45 +417,77 @@
         </div>
         <div id="holidays-list" class="divide-y divide-slate-100 max-h-72 overflow-y-auto pr-1"></div>
       </div>
+    </section>
 
-      <!-- Sincronización Automática con Google Drive -->
-      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900">Sincronización Google Drive</h3>
-            <p id="drive-sync-status" class="text-[11px] text-slate-500 font-medium mt-0.5">Sin configurar URL o clave</p>
+    <!-- =================================================================== -->
+    <!-- PESTAÑA 5: SINCRONIZACIÓN Y RESPALDOS                               -->
+    <!-- =================================================================== -->
+    <section id="tab-sincronizacion" class="tab-view hidden space-y-4">
+
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">Sincronización</h2>
+        <p class="text-xs text-slate-500">Mantén tus procesos actualizados entre tu celular y computadora</p>
+      </div>
+
+      <!-- Tarjeta Principal de Inicio de Sesión con Google -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.13H1.02v3.14C3.05 21.2 7.24 24 12 24Z"/>
+                <path fill="#FBBC05" d="M5.03 14.04c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.18H1.02C.37 7.47 0 8.92 0 10.45s.37 2.98 1.02 4.27l4.01-3.14v2.46Z"/>
+                <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.02 6.82l4.01 3.14c.98-2.94 3.73-5.21 6.97-5.21Z"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Google Drive en la Nube</h3>
+              <p id="google-auth-subtitle" class="text-xs text-slate-500 mt-0.5">Inicia sesión con tu cuenta de Google para sincronizar automáticamente</p>
+            </div>
           </div>
-          <span id="drive-sync-dot" class="w-2.5 h-2.5 rounded-full bg-slate-400"></span>
+          <span id="drive-sync-dot" class="w-2.5 h-2.5 rounded-full bg-slate-300 mt-1.5 shrink-0"></span>
         </div>
 
-        <p class="text-xs text-slate-500 leading-relaxed">
-          Conecta tu propio puente de Google Apps Script para sincronizar tus causas y oficios entre computadora y celular.
-        </p>
+        <!-- Vista cuando NO ha iniciado sesión -->
+        <div id="google-logged-out-box" class="space-y-3 pt-1">
+          <button type="button" onclick="handleGoogleSignIn()" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-800 text-xs font-extrabold border border-slate-300 shadow-sm flex items-center justify-center gap-2.5 transition">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+              <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.13H1.02v3.14C3.05 21.2 7.24 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.03 14.04c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.18H1.02C.37 7.47 0 8.92 0 10.45s.37 2.98 1.02 4.27l4.01-3.14v2.46Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.02 6.82l4.01 3.14c.98-2.94 3.73-5.21 6.97-5.21Z"/>
+            </svg>
+            Iniciar sesión con Google
+          </button>
+        </div>
 
-        <div class="space-y-2">
-          <div>
-            <label for="drive-script-url" class="block text-[11px] font-semibold text-slate-600 mb-1">URL de Google Apps Script (/exec)</label>
-            <input type="url" id="drive-script-url" onchange="saveDriveConfig()" placeholder="https://script.google.com/macros/s/.../exec" class="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-xs font-medium text-slate-800 bg-slate-50">
+        <!-- Vista cuando SÍ inició sesión -->
+        <div id="google-logged-in-box" class="hidden space-y-3 pt-2 border-t border-slate-100">
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span id="google-user-email" class="block text-xs font-extrabold text-slate-900 truncate">Cuenta conectada</span>
+              <span id="drive-sync-status" class="block text-[11px] text-emerald-700 font-semibold mt-0.5">Sincronizado</span>
+            </div>
+            <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">Activo</span>
           </div>
+
           <div class="grid grid-cols-2 gap-2">
-            <div>
-              <label for="drive-secret-key" class="block text-[11px] font-semibold text-slate-600 mb-1">Clave Secreta</label>
-              <input type="password" id="drive-secret-key" onchange="saveDriveConfig()" placeholder="Tu clave secreta" class="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-xs font-semibold text-slate-800 bg-slate-50">
-            </div>
-            <div class="flex items-end">
-              <button type="button" onclick="syncWithDrive(true)" class="w-full h-9 px-3 rounded-lg bg-[#1D4ED8] hover:bg-blue-700 text-white text-xs font-bold transition">
-                Sincronizar ahora
-              </button>
-            </div>
+            <button type="button" onclick="syncWithGoogleDrive(true)" class="py-2.5 px-3 rounded-xl bg-[#1D4ED8] hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">
+              Sincronizar ahora
+            </button>
+            <button type="button" onclick="handleGoogleSignOut()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition">
+              Cerrar sesión
+            </button>
           </div>
         </div>
       </div>
 
-      <!-- Copias de Seguridad -->
+      <!-- Copias de Seguridad Locales -->
       <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
-        <h3 class="text-sm font-bold text-slate-900">Copias de Seguridad</h3>
+        <h3 class="text-sm font-bold text-slate-900">Copias de Seguridad Locales</h3>
         <p class="text-xs text-slate-500 leading-relaxed">
-          Tus procesos y oficios se guardan automáticamente en este dispositivo. Exporta un respaldo periódico para proteger tu información o transferirla a otro equipo.
+          Exporta un archivo de respaldo en tu dispositivo o comparte tu agenda en formato Excel.
         </p>
 
         <div class="grid grid-cols-2 gap-2">
@@ -474,13 +509,13 @@
   </main>
 
   <!-- ===================================================================== -->
-  <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA (4 PESTAÑAS)                         -->
+  <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA (5 PESTAÑAS)                         -->
   <!-- ===================================================================== -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] bottom-nav-safe">
-    <div class="max-w-2xl mx-auto grid grid-cols-4 h-16">
+    <div class="max-w-2xl mx-auto grid grid-cols-5 h-16">
       <button type="button" onclick="switchTab('calculadora')" id="nav-calculadora" class="nav-btn flex flex-col items-center justify-center gap-1 transition text-[#1D4ED8] font-bold">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="10" x2="8" y2="10.01"></line><line x1="12" y1="10" x2="12" y2="10.01"></line><line x1="16" y1="10" x2="16" y2="10.01"></line><line x1="8" y1="14" x2="8" y2="14.01"></line><line x1="12" y1="14" x2="12" y2="14.01"></line><line x1="16" y1="14" x2="16" y2="14.01"></line><line x1="8" y1="18" x2="16" y2="18"></line></svg>
-        <span class="text-[11px]">Calculadora</span>
+        <span class="text-[10px]">Calculadora</span>
       </button>
 
       <button type="button" onclick="switchTab('causas')" id="nav-causas" class="nav-btn relative flex flex-col items-center justify-center gap-1 text-slate-500 font-semibold transition">
@@ -488,7 +523,7 @@
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
           <span id="nav-causas-badge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
         </div>
-        <span class="text-[11px]">Causas</span>
+        <span class="text-[10px]">Causas</span>
       </button>
 
       <button type="button" onclick="switchTab('oficios')" id="nav-oficios" class="nav-btn relative flex flex-col items-center justify-center gap-1 text-slate-500 font-semibold transition">
@@ -496,12 +531,20 @@
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
           <span id="nav-oficios-badge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-600 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
         </div>
-        <span class="text-[11px]">Oficios</span>
+        <span class="text-[10px]">Oficios</span>
       </button>
 
       <button type="button" onclick="switchTab('ajustes')" id="nav-ajustes" class="nav-btn flex flex-col items-center justify-center gap-1 transition text-slate-500 font-semibold">
         <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"></path></svg>
-        <span class="text-[11px]">Feriados</span>
+        <span class="text-[10px]">Feriados</span>
+      </button>
+
+      <button type="button" onclick="switchTab('sincronizacion')" id="nav-sincronizacion" class="nav-btn relative flex flex-col items-center justify-center gap-1 transition text-slate-500 font-semibold">
+        <div class="relative">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg>
+          <span id="nav-sync-badge" class="hidden absolute -top-0.5 -right-1.5 w-2 h-2 rounded-full bg-emerald-500"></span>
+        </div>
+        <span class="text-[10px]">Sincronización</span>
       </button>
     </div>
   </nav>
@@ -705,9 +748,11 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- LÓGICA DE APLICACIÓN (MOTOR PROCESAL, DATOS, DRIVE Y PERSISTENCIA)    -->
+  <!-- LÓGICA DE APLICACIÓN (MOTOR PROCESAL, DATOS Y GOOGLE SIGN-IN DRIVE)   -->
   <!-- ===================================================================== -->
   <script>
+    const GOOGLE_CLIENT_ID = "678873208344-9s5svjseg4ndftcq1jbrjqe53dbjnron.apps.googleusercontent.com";
+
     // -----------------------------------------------------------------------
     // 1. REGISTRO DINÁMICO DE MANIFIESTO PWA Y SERVICE WORKER (Para Android)
     // -----------------------------------------------------------------------
@@ -737,11 +782,11 @@
 
         if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost')) {
           const swCode = `
-            const CACHE_NAME = 'osejolexplazos-cache-v2';
+            const CACHE_NAME = 'osejolexplazos-cache-v3';
             self.addEventListener('install', (e) => self.skipWaiting());
             self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
             self.addEventListener('fetch', (e) => {
-              if (e.request.method !== 'GET' || e.request.url.includes('script.google.com')) return;
+              if (e.request.method !== 'GET' || e.request.url.includes('googleapis.com') || e.request.url.includes('accounts.google.com')) return;
               e.respondWith(
                 caches.open(CACHE_NAME).then((cache) =>
                   fetch(e.request)
@@ -764,7 +809,7 @@
     })();
 
     // -----------------------------------------------------------------------
-    // 2. UTILIDADES DE FECHAS (Sin problemas de zona horaria UTC)
+    // 2. UTILIDADES DE FECHAS
     // -----------------------------------------------------------------------
     const DAYS_ES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
     const MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -909,15 +954,20 @@
     }
 
     // -----------------------------------------------------------------------
-    // 4. ESTADO GLOBAL, LOCALSTORAGE Y SINCRONIZACIÓN GOOGLE DRIVE
+    // 4. ESTADO GLOBAL, LOCALSTORAGE Y SINCRONIZACIÓN GOOGLE OAUTH + DRIVE
     // -----------------------------------------------------------------------
     const STORAGE_KEY = "osejolexplazos_ec_v1";
-    const DRIVE_CFG_KEY = "osejolexplazos_drive_cfg_v1";
+    const GOOGLE_SESSION_KEY = "osejolexplazos_google_session_v1";
+    const DRIVE_BACKUP_FILENAME = "OsejoLexPlazos_Respaldo.json";
 
-    let driveConfig = {
-      url: "",
-      key: ""
+    let googleAuth = {
+      accessToken: "",
+      expiresAt: 0,
+      email: "",
+      connected: false
     };
+    let googleTokenClient = null;
+    let drivePushTimer = null;
 
     let appState = {
       updatedAt: 0,
@@ -945,30 +995,99 @@
 
     let currentCausaFilter = "todas";
     let currentOficioFilter = "todos";
-    let drivePushTimer = null;
 
-    function loadDriveConfig() {
+    function loadGoogleSession() {
       try {
-        const saved = JSON.parse(localStorage.getItem(DRIVE_CFG_KEY) || "null");
+        const saved = JSON.parse(localStorage.getItem(GOOGLE_SESSION_KEY) || "null");
         if (saved && typeof saved === "object") {
-          driveConfig.url = saved.url || "";
-          driveConfig.key = saved.key || "";
+          googleAuth.email = saved.email || "";
+          googleAuth.connected = !!saved.connected;
+          if (saved.accessToken && saved.expiresAt && Date.now() < saved.expiresAt - 60000) {
+            googleAuth.accessToken = saved.accessToken;
+            googleAuth.expiresAt = saved.expiresAt;
+          }
         }
       } catch (e) {}
-      const urlInput = document.getElementById("drive-script-url");
-      const keyInput = document.getElementById("drive-secret-key");
-      if (urlInput) urlInput.value = driveConfig.url;
-      if (keyInput) keyInput.value = driveConfig.key;
+      updateGoogleSyncUI();
     }
 
-    function saveDriveConfig() {
-      driveConfig.url = (document.getElementById("drive-script-url")?.value || "").trim();
-      driveConfig.key = (document.getElementById("drive-secret-key")?.value || "").trim();
-      localStorage.setItem(DRIVE_CFG_KEY, JSON.stringify(driveConfig));
-      if (driveConfig.url && driveConfig.key) {
-        syncWithDrive(true);
+    function saveGoogleSession() {
+      localStorage.setItem(GOOGLE_SESSION_KEY, JSON.stringify(googleAuth));
+      updateGoogleSyncUI();
+    }
+
+    function initGoogleIdentity() {
+      if (!GOOGLE_CLIENT_ID || !window.google || !google.accounts || !google.accounts.oauth2) return;
+      googleTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: "https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email",
+        callback: async (tokenResponse) => {
+          if (tokenResponse.error) {
+            setDriveStatus("No se completó el inicio de sesión", "red");
+            showToast("No se pudo iniciar sesión con Google", "error");
+            return;
+          }
+          googleAuth.accessToken = tokenResponse.access_token;
+          googleAuth.expiresAt = Date.now() + (Number(tokenResponse.expires_in || 3500) * 1000);
+          googleAuth.connected = true;
+
+          try {
+            const userRes = await fetch("https://www.googleapis.com/oauth2/v3/userinfo", {
+              headers: { Authorization: `Bearer ${googleAuth.accessToken}` }
+            });
+            const userInfo = await userRes.json();
+            if (userInfo && userInfo.email) googleAuth.email = userInfo.email;
+          } catch (e) {}
+
+          saveGoogleSession();
+          showToast("Sesión iniciada con Google Drive");
+          syncWithGoogleDrive(true);
+        }
+      });
+    }
+
+    function handleGoogleSignIn() {
+      if (!GOOGLE_CLIENT_ID) {
+        showToast("Falta configurar GOOGLE_CLIENT_ID en el código", "error");
+        return;
+      }
+      if (!googleTokenClient) initGoogleIdentity();
+      if (!googleTokenClient) {
+        showToast("Cargando servicios de Google, intenta en un segundo...", "error");
+        return;
+      }
+      googleTokenClient.requestAccessToken({ prompt: googleAuth.email ? "" : "select_account" });
+    }
+
+    function handleGoogleSignOut() {
+      if (googleAuth.accessToken && window.google && google.accounts && google.accounts.oauth2) {
+        google.accounts.oauth2.revoke(googleAuth.accessToken, () => {});
+      }
+      googleAuth = { accessToken: "", expiresAt: 0, email: "", connected: false };
+      localStorage.removeItem(GOOGLE_SESSION_KEY);
+      updateGoogleSyncUI();
+      showToast("Sesión de Google cerrada");
+    }
+
+    function updateGoogleSyncUI() {
+      const outBox = document.getElementById("google-logged-out-box");
+      const inBox = document.getElementById("google-logged-in-box");
+      const emailEl = document.getElementById("google-user-email");
+      const subEl = document.getElementById("google-auth-subtitle");
+      const navBadge = document.getElementById("nav-sync-badge");
+
+      if (googleAuth.connected) {
+        outBox.classList.add("hidden");
+        inBox.classList.remove("hidden");
+        emailEl.textContent = googleAuth.email || "Cuenta de Google conectada";
+        subEl.textContent = "Respaldo automático activo en tu Google Drive";
+        navBadge.classList.remove("hidden");
       } else {
-        setDriveStatus("Sin configurar URL o clave", "slate");
+        outBox.classList.remove("hidden");
+        inBox.classList.add("hidden");
+        subEl.textContent = "Inicia sesión con tu cuenta de Google para sincronizar automáticamente";
+        navBadge.classList.add("hidden");
+        setDriveStatus("Desconectado", "slate");
       }
     }
 
@@ -977,8 +1096,152 @@
       const dot = document.getElementById("drive-sync-dot");
       if (el) el.textContent = text;
       if (dot) {
-        const colors = { emerald: "bg-emerald-500", amber: "bg-amber-500", red: "bg-red-500", slate: "bg-slate-400" };
-        dot.className = `w-2.5 h-2.5 rounded-full ${colors[color] || colors.slate}`;
+        const colors = { emerald: "bg-emerald-500", amber: "bg-amber-500", red: "bg-red-500", slate: "bg-slate-300" };
+        dot.className = `w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${colors[color] || colors.slate}`;
+      }
+    }
+
+    async function ensureValidToken(interactive = false) {
+      if (googleAuth.accessToken && Date.now() < googleAuth.expiresAt - 60000) {
+        return googleAuth.accessToken;
+      }
+      if (!googleAuth.connected || !GOOGLE_CLIENT_ID) return null;
+      if (!googleTokenClient) initGoogleIdentity();
+      if (!googleTokenClient) return null;
+
+      return new Promise((resolve) => {
+        const prevCallback = googleTokenClient.callback;
+        googleTokenClient.callback = (resp) => {
+          googleTokenClient.callback = prevCallback;
+          if (resp && resp.access_token) {
+            googleAuth.accessToken = resp.access_token;
+            googleAuth.expiresAt = Date.now() + (Number(resp.expires_in || 3500) * 1000);
+            saveGoogleSession();
+            resolve(resp.access_token);
+          } else {
+            resolve(null);
+          }
+        };
+        googleTokenClient.requestAccessToken({ prompt: interactive ? "" : "none" });
+      });
+    }
+
+    async function findDriveBackupFile(token) {
+      const q = encodeURIComponent(`name='${DRIVE_BACKUP_FILENAME}' and trashed=false`);
+      const res = await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)&spaces=drive`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      const data = await res.json();
+      return (data.files && data.files.length > 0) ? data.files[0] : null;
+    }
+
+    async function uploadToGoogleDrive(token, existingFileId = null) {
+      const metadata = {
+        name: DRIVE_BACKUP_FILENAME,
+        mimeType: "application/json"
+      };
+      const boundary = "osejolexplazos_boundary_" + Date.now();
+      const body = [
+        `--${boundary}`,
+        "Content-Type: application/json; charset=UTF-8\r\n",
+        JSON.stringify(metadata),
+        `--${boundary}`,
+        "Content-Type: application/json; charset=UTF-8\r\n",
+        JSON.stringify(appState),
+        `--${boundary}--`
+      ].join("\r\n");
+
+      const url = existingFileId
+        ? `https://www.googleapis.com/upload/drive/v3/files/${existingFileId}?uploadType=multipart`
+        : "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart";
+
+      const res = await fetch(url, {
+        method: existingFileId ? "PATCH" : "POST",
+        headers: {
+          Authorization: `Bearer ${token}`,
+          "Content-Type": `multipart/related; boundary=${boundary}`
+        },
+        body
+      });
+      if (!res.ok) throw new Error("Error subiendo archivo a Drive");
+    }
+
+    async function pushToGoogleDrive(manual = false) {
+      if (!googleAuth.connected) return;
+      const token = await ensureValidToken(manual);
+      if (!token) {
+        setDriveStatus("Toca 'Sincronizar ahora' para renovar sesión", "amber");
+        return;
+      }
+      try {
+        setDriveStatus("Guardando cambios en Google Drive...", "amber");
+        const existing = await findDriveBackupFile(token);
+        await uploadToGoogleDrive(token, existing ? existing.id : null);
+        const hora = new Date().toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" });
+        setDriveStatus(`Sincronizado en Drive (${hora})`, "emerald");
+        if (manual) showToast("Respaldo guardado en Google Drive");
+      } catch (e) {
+        setDriveStatus("Error al guardar en Drive", "red");
+        if (manual) showToast("No se pudo guardar en Google Drive", "error");
+      }
+    }
+
+    async function syncWithGoogleDrive(manual = false) {
+      if (!googleAuth.connected) return;
+      const token = await ensureValidToken(manual);
+      if (!token) {
+        setDriveStatus("Sesión expirada · Pulsa 'Sincronizar ahora'", "amber");
+        return;
+      }
+      try {
+        setDriveStatus("Comprobando cambios en Drive...", "amber");
+        const existing = await findDriveBackupFile(token);
+
+        if (!existing) {
+          await uploadToGoogleDrive(token, null);
+          const hora = new Date().toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" });
+          setDriveStatus(`Respaldo inicial creado (${hora})`, "emerald");
+          if (manual) showToast("Respaldo creado en Google Drive");
+          return;
+        }
+
+        const fileRes = await fetch(`https://www.googleapis.com/drive/v3/files/${existing.id}?alt=media`, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        const remote = await fileRes.json();
+
+        const remoteTime = remote && remote.updatedAt ? Number(remote.updatedAt) : 0;
+        const localTime = Number(appState.updatedAt || 0);
+
+        if (remoteTime > localTime && (Array.isArray(remote.causas) || Array.isArray(remote.oficios))) {
+          appState.updatedAt = remoteTime;
+          if (Array.isArray(remote.holidays) && remote.holidays.length) appState.holidays = remote.holidays;
+          if (remote.receso) appState.receso = remote.receso;
+          if (Array.isArray(remote.causas)) appState.causas = remote.causas;
+          if (Array.isArray(remote.oficios)) appState.oficios = remote.oficios;
+
+          saveState(true);
+          renderRecesoUI();
+          renderHolidays();
+          renderCausas();
+          renderOficios();
+          runCalculation();
+          const hora = new Date().toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" });
+          setDriveStatus(`Actualizado desde Drive (${hora})`, "emerald");
+          if (manual) showToast("Datos descargados desde Google Drive");
+        } else if (localTime > remoteTime) {
+          await uploadToGoogleDrive(token, existing.id);
+          const hora = new Date().toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" });
+          setDriveStatus(`Sincronizado en Drive (${hora})`, "emerald");
+          if (manual) showToast("Cambios locales subidos a Google Drive");
+        } else {
+          const hora = new Date().toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" });
+          setDriveStatus(`Al día con Google Drive (${hora})`, "emerald");
+          if (manual) showToast("Tus datos ya están al día");
+        }
+      } catch (e) {
+        setDriveStatus("Sin conexión con Google Drive", "red");
+        if (manual) showToast("Error al sincronizar con Google Drive", "error");
       }
     }
 
@@ -1013,81 +1276,12 @@
         }
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
         updateGlobalBadges();
-        if (!skipCloudPush && driveConfig.url && driveConfig.key) {
+        if (!skipCloudPush && googleAuth.connected) {
           clearTimeout(drivePushTimer);
-          drivePushTimer = setTimeout(() => pushToDrive(false), 1200);
+          drivePushTimer = setTimeout(() => pushToGoogleDrive(false), 1200);
         }
       } catch (e) {
         showToast("No se pudo guardar en el almacenamiento local", "error");
-      }
-    }
-
-    async function pushToDrive(manual = false) {
-      if (!driveConfig.url || !driveConfig.key) {
-        setDriveStatus("Sin configurar URL o clave", "slate");
-        return;
-      }
-      try {
-        setDriveStatus("Guardando en Google Drive...", "amber");
-        const endpoint = `${driveConfig.url}?key=${encodeURIComponent(driveConfig.key)}`;
-        const res = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(appState)
-        });
-        const data = await res.json();
-        if (data.error) throw new Error(data.error);
-        const hora = new Date().toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" });
-        setDriveStatus(`Sincronizado en Drive (${hora})`, "emerald");
-        if (manual) showToast("Respaldo guardado en Google Drive");
-      } catch (err) {
-        setDriveStatus("Error al subir a Drive (revisa conexión o clave)", "red");
-        if (manual) showToast("No se pudo conectar con Google Drive", "error");
-      }
-    }
-
-    async function syncWithDrive(manual = false) {
-      if (!driveConfig.url || !driveConfig.key) {
-        setDriveStatus("Sin configurar URL o clave", "slate");
-        if (manual) showToast("Ingresa primero la URL y la Clave Secreta", "error");
-        return;
-      }
-      try {
-        setDriveStatus("Comprobando cambios en Drive...", "amber");
-        const endpoint = `${driveConfig.url}?key=${encodeURIComponent(driveConfig.key)}&t=${Date.now()}`;
-        const res = await fetch(endpoint);
-        const remote = await res.json();
-        if (remote && remote.error) throw new Error(remote.error);
-
-        const remoteTime = remote && remote.updatedAt ? Number(remote.updatedAt) : 0;
-        const localTime = Number(appState.updatedAt || 0);
-
-        if (remoteTime > localTime && (Array.isArray(remote.causas) || Array.isArray(remote.oficios))) {
-          appState.updatedAt = remoteTime;
-          if (Array.isArray(remote.holidays) && remote.holidays.length) appState.holidays = remote.holidays;
-          if (remote.receso) appState.receso = remote.receso;
-          if (Array.isArray(remote.causas)) appState.causas = remote.causas;
-          if (Array.isArray(remote.oficios)) appState.oficios = remote.oficios;
-
-          saveState(true);
-          renderRecesoUI();
-          renderHolidays();
-          renderCausas();
-          renderOficios();
-          runCalculation();
-          const hora = new Date().toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" });
-          setDriveStatus(`Actualizado desde Drive (${hora})`, "emerald");
-          if (manual) showToast("Datos actualizados desde Google Drive");
-        } else if (localTime > remoteTime) {
-          await pushToDrive(manual);
-        } else {
-          const hora = new Date().toLocaleTimeString("es-EC", { hour: "2-digit", minute: "2-digit" });
-          setDriveStatus(`Al día con Google Drive (${hora})`, "emerald");
-          if (manual) showToast("Tus datos ya están al día");
-        }
-      } catch (err) {
-        setDriveStatus("Sin conexión con Drive (usando datos locales)", "red");
-        if (manual) showToast("Error al sincronizar con Google Drive", "error");
       }
     }
 
@@ -2358,7 +2552,7 @@
     // 11. NAVEGACIÓN, BADGES Y UTILIDADES GENERALES
     // -----------------------------------------------------------------------
     function switchTab(tabName) {
-      ["calculadora", "causas", "oficios", "ajustes"].forEach(t => {
+      ["calculadora", "causas", "oficios", "ajustes", "sincronizacion"].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
         const navBtn = document.getElementById(`nav-${t}`);
         if (t === tabName) {
@@ -2378,6 +2572,7 @@
         renderRecesoUI();
         renderHolidays();
       }
+      if (tabName === "sincronizacion") updateGoogleSyncUI();
     }
 
     function updateGlobalBadges() {
@@ -2480,7 +2675,7 @@
     // -----------------------------------------------------------------------
     window.addEventListener("DOMContentLoaded", () => {
       loadState();
-      loadDriveConfig();
+      loadGoogleSession();
 
       const todayStr = getLocalTodayStr();
       document.getElementById("header-date-sub").textContent = formatHumanLong(todayStr);
@@ -2496,13 +2691,14 @@
       renderOficios();
       updateGlobalBadges();
 
-      if (driveConfig.url && driveConfig.key) {
-        syncWithDrive(false);
-      }
+      setTimeout(() => {
+        initGoogleIdentity();
+        if (googleAuth.connected) syncWithGoogleDrive(false);
+      }, 600);
 
       document.addEventListener("visibilitychange", () => {
-        if (document.visibilityState === "visible" && driveConfig.url && driveConfig.key) {
-          syncWithDrive(false);
+        if (document.visibilityState === "visible" && googleAuth.connected) {
+          syncWithGoogleDrive(false);
         }
       });
     });
