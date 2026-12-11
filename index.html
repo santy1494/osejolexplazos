@@ -206,4 +206,765 @@
       <div class="grid grid-cols-4 gap-1.5">
         <button type="button" onclick="setCausaFilter('todas')" id="filter-causa-todas" class="bg-[#0F172A] text-white rounded-xl p-2 text-center border border-slate-800 shadow-sm transition"><span id="count-causa-todas" class="block text-base font-extrabold leading-tight">0</span><span class="text-[10px] font-semibold opacity-90">Todas</span></button>
         <button type="button" onclick="setCausaFilter('urgentes')" id="filter-causa-urgentes" class="bg-white text-slate-700 rounded-xl p-2 text-center border border-slate-200 transition"><span id="count-causa-urgentes" class="block text-base font-extrabold text-red-600 leading-tight">0</span><span class="text-[10px] font-semibold">Urgentes</span></button>
-        <button type="button" onclick="setCausaFilter('curso')" id="filter-causa-curso" class="bg-white text-slate-700 rounded-xl p-2 text-center border border-slate-200 transition"><span id="count-causa-curso" class
+        <button type="button" onclick="setCausaFilter('curso')" id="filter-causa-curso" class="bg-white text-slate-700 rounded-xl p-2 text-center border border-slate-200 transition"><span id="count-causa-curso" class="block text-base font-extrabold text-[#1D4ED8] leading-tight">0</span><span class="text-[10px] font-semibold">En Curso</span></button>
+        <button type="button" onclick="setCausaFilter('cumplidas')" id="filter-causa-cumplidas" class="bg-white text-slate-700 rounded-xl p-2 text-center border border-slate-200 transition"><span id="count-causa-cumplidas" class="block text-base font-extrabold text-emerald-600 leading-tight">0</span><span class="text-[10px] font-semibold">Cumplidas</span></button>
+      </div>
+
+      <div class="relative">
+        <input type="text" id="causa-search" oninput="renderCausas()" placeholder="Buscar por N.º de proceso, actor, demandado o materia..." class="w-full h-10 pl-9 pr-3 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-[#1D4ED8]">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+      </div>
+
+      <div id="causas-list" class="space-y-3"></div>
+    </section>
+
+    <!-- PESTAÑA 3: OFICIOS -->
+    <section id="tab-oficios" class="tab-view hidden space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900">Control de Oficios</h2>
+          <p class="text-xs text-slate-500">Seguimiento a entidades públicas y privadas</p>
+        </div>
+        <button type="button" onclick="openOficioModal()" class="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#1D4ED8] hover:bg-blue-700 active:scale-95 text-white text-xs font-bold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"></path></svg>
+          Nuevo Oficio
+        </button>
+      </div>
+
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <button type="button" onclick="setOficioFilter('todos')" id="filter-oficio-todos" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#0F172A] text-white transition">Todos</button>
+        <button type="button" onclick="setOficioFilter('pendientes')" id="filter-oficio-pendientes" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 transition">En espera / Enviados</button>
+        <button type="button" onclick="setOficioFilter('insistencia')" id="filter-oficio-insistencia" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 transition">Para Insistencia</button>
+        <button type="button" onclick="setOficioFilter('contestados')" id="filter-oficio-contestados" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200 transition">Contestados</button>
+      </div>
+
+      <div id="oficios-list" class="space-y-3"></div>
+    </section>
+
+    <!-- PESTAÑA 4: FERIADOS -->
+    <section id="tab-ajustes" class="tab-view hidden space-y-4">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">Feriados y Receso Judicial</h2>
+        <p class="text-xs text-slate-500">Días inhábiles nacionales, cantonales y vacancia</p>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">Receso Judicial (Vacancia)</h3>
+            <p class="text-xs text-slate-500">Suspende términos en materias no flagrantes/urgentes</p>
+          </div>
+          <label class="relative inline-flex items-center cursor-pointer">
+            <input type="checkbox" id="receso-toggle" onchange="toggleReceso(this.checked)" class="sr-only peer">
+            <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#D97706]"></div>
+          </label>
+        </div>
+
+        <div id="receso-config-box" class="space-y-2.5 pt-2 border-t border-slate-100">
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="applyRecesoPreset('sierra')" id="preset-sierra" class="py-2 px-2.5 rounded-xl border border-[#1D4ED8] bg-blue-50 text-[#1D4ED8] text-xs font-bold text-left transition">
+              Sierra y Amazonía
+              <span class="block text-[10px] font-normal opacity-80">01 Ago al 15 Ago</span>
+            </button>
+            <button type="button" onclick="applyRecesoPreset('costa')" id="preset-costa" class="py-2 px-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 text-xs font-bold text-left transition">
+              Litoral e Insular
+              <span class="block text-[10px] font-normal opacity-80">17 Mar al 31 Mar</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Inicio Receso</label><input type="date" id="receso-start" onchange="saveRecesoDates()" class="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-xs font-semibold"></div>
+            <div><label class="block text-[11px] font-semibold text-slate-600 mb-1">Fin Receso</label><input type="date" id="receso-end" onchange="saveRecesoDates()" class="w-full h-9 px-2.5 rounded-lg border border-slate-300 text-xs font-semibold"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">Agregar Feriado Cantonal o Suspensión</h3>
+        <form onsubmit="addCustomHoliday(event)" class="space-y-2.5">
+          <div class="grid grid-cols-12 gap-2">
+            <div class="col-span-5"><label class="block text-[11px] font-semibold text-slate-600 mb-1">Fecha</label><input type="date" id="new-holiday-date" required class="w-full h-10 px-2.5 rounded-xl border border-slate-300 text-xs font-semibold"></div>
+            <div class="col-span-7"><label class="block text-[11px] font-semibold text-slate-600 mb-1">Descripción / Cantón</label><input type="text" id="new-holiday-name" required placeholder="Ej. Fundación de Ibarra / Corte Luz" class="w-full h-10 px-3 rounded-xl border border-slate-300 text-xs font-medium"></div>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-[#0F172A] hover:bg-slate-800 text-white text-xs font-bold transition">+ Añadir al Calendario Inhábil</button>
+        </form>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-slate-900">Feriados Ecuador (2026 - 2027)</h3>
+          <select id="holiday-year-filter" onchange="renderHolidays()" class="text-xs font-bold bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-slate-700">
+            <option value="2026">Año 2026</option>
+            <option value="2027">Año 2027</option>
+            <option value="todos">Todos</option>
+          </select>
+        </div>
+        <div id="holidays-list" class="divide-y divide-slate-100 max-h-72 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 5: SINCRONIZACIÓN -->
+    <section id="tab-sincronizacion" class="tab-view hidden space-y-4">
+      <div>
+        <h2 class="text-lg font-extrabold text-slate-900">Sincronización</h2>
+        <p class="text-xs text-slate-500">Mantén tus procesos actualizados entre tu celular y computadora</p>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-blue-50 border border-blue-100 flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.13H1.02v3.14C3.05 21.2 7.24 24 12 24Z"/>
+                <path fill="#FBBC05" d="M5.03 14.04c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.18H1.02C.37 7.47 0 8.92 0 10.45s.37 2.98 1.02 4.27l4.01-3.14v2.46Z"/>
+                <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.02 6.82l4.01 3.14c.98-2.94 3.73-5.21 6.97-5.21Z"/>
+              </svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-extrabold text-slate-900">Google Drive en la Nube</h3>
+              <p id="google-auth-subtitle" class="text-xs text-slate-500 mt-0.5">Inicia sesión con tu cuenta de Google para sincronizar automáticamente</p>
+            </div>
+          </div>
+          <span id="drive-sync-dot" class="w-2.5 h-2.5 rounded-full bg-slate-300 mt-1.5 shrink-0"></span>
+        </div>
+
+        <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold text-slate-800">Protección de Datos y Responsabilidad</span>
+            <button type="button" onclick="openPrivacyModal()" class="text-[11px] font-bold text-[#1D4ED8] hover:underline">Leer Política de Privacidad</button>
+          </div>
+          <label class="flex items-start gap-2 cursor-pointer select-none pt-0.5">
+            <input type="checkbox" id="privacy-accept-checkbox" onchange="handlePrivacyAcceptanceChange(this.checked)" class="mt-0.5 w-4 h-4 accent-[#1D4ED8] rounded cursor-pointer shrink-0">
+            <span class="text-[11px] text-slate-600 leading-snug">He leído y acepto la <button type="button" onclick="openPrivacyModal()" class="font-bold text-slate-800 underline">Política de Privacidad</button>. Asumo la responsabilidad por los datos que registre y comprendo que la conexión a Google Drive se rige por mi cuenta y las políticas de Google.</span>
+          </label>
+        </div>
+
+        <div id="google-logged-out-box" class="space-y-2 pt-1">
+          <button type="button" id="btn-google-signin" onclick="handleGoogleSignIn()" class="w-full py-3 px-4 rounded-xl bg-white hover:bg-slate-50 active:scale-[0.99] text-slate-800 text-xs font-extrabold border border-slate-300 shadow-sm flex items-center justify-center gap-2.5 transition disabled:opacity-50 disabled:cursor-not-allowed">
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+              <path fill="#34A853" d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.1.74-2.51 1.18-4.22 1.18-3.24 0-5.99-2.19-6.97-5.13H1.02v3.14C3.05 21.2 7.24 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.03 14.04c-.25-.74-.39-1.54-.39-2.36 0-.82.14-1.62.39-2.36V6.18H1.02C.37 7.47 0 8.92 0 10.45s.37 2.98 1.02 4.27l4.01-3.14v2.46Z"/>
+              <path fill="#EA4335" d="M12 4.75c1.79 0 3.41.62 4.68 1.82l3.51-3.51C18.07 1.19 15.3 0 12 0 7.24 0 3.05 2.8 1.02 6.82l4.01 3.14c.98-2.94 3.73-5.21 6.97-5.21Z"/>
+            </svg>
+            Iniciar sesión con Google
+          </button>
+          <p id="privacy-lock-hint" class="text-[10px] text-amber-700 font-semibold text-center">Marca la casilla de aceptación para habilitar el inicio de sesión con Google.</p>
+        </div>
+
+        <div id="google-logged-in-box" class="hidden space-y-3 pt-2 border-t border-slate-100">
+          <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/80 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <span id="google-user-email" class="block text-xs font-extrabold text-slate-900 truncate">Cuenta conectada</span>
+              <span id="drive-sync-status" class="block text-[11px] text-emerald-700 font-semibold mt-0.5">Sincronizado</span>
+            </div>
+            <span class="shrink-0 text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">Activo</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" onclick="syncWithGoogleDrive(true)" class="py-2.5 px-3 rounded-xl bg-[#1D4ED8] hover:bg-blue-700 text-white text-xs font-bold shadow-sm transition">Sincronizar ahora</button>
+            <button type="button" onclick="handleGoogleSignOut()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold border border-slate-200 transition">Cerrar sesión</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-3">
+        <h3 class="text-sm font-bold text-slate-900">Copias de Seguridad Locales</h3>
+        <p class="text-xs text-slate-500 leading-relaxed">Exporta un archivo de respaldo en tu dispositivo o comparte tu agenda en formato Excel.</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="exportBackupJSON()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition">Exportar JSON</button>
+          <button type="button" onclick="exportBackupCSV()" class="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold border border-slate-200 transition">Exportar Excel (CSV)</button>
+        </div>
+        <label class="block w-full py-2.5 px-3 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold border border-dashed border-slate-300 text-center cursor-pointer transition">
+          Restaurar respaldo desde archivo (.json)
+          <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden">
+        </label>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- BANNER DISCRETO INFERIOR IZQUIERDO -->
+  <aside id="floating-ad-box" aria-label="Espacio publicitario" class="fixed left-3 ad-float-pos z-20 max-w-[270px] bg-white/95 backdrop-blur-md border border-slate-200/90 shadow-md rounded-xl px-2.5 py-2 flex items-center gap-2 transition-all">
+    <a href="https://osejoabogados.com" target="_blank" rel="noopener noreferrer" class="flex-1 min-w-0 text-left group">
+      <div class="flex items-center gap-1">
+        <span class="text-[9px] font-bold uppercase tracking-wider px-1 rounded bg-slate-100 text-slate-500">Anuncio</span>
+        <span class="text-[11px] font-extrabold text-[#0F172A] truncate group-hover:text-[#1D4ED8]">Osejo &amp; Asociados</span>
+      </div>
+      <p class="text-[10px] text-slate-500 leading-tight truncate mt-0.5">Asesoría Civil, Inmobiliaria y Contratos</p>
+    </a>
+    <button type="button" onclick="dismissFloatingAd()" title="Cerrar anuncio" class="shrink-0 w-5 h-5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center text-[11px] font-bold">✕</button>
+  </aside>
+
+  <!-- BARRA DE NAVEGACIÓN INFERIOR FIJA (ICONOS VECTORIALES SOBRIOS) -->
+  <nav class="fixed bottom-0 inset-x-0 z-50 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_16px_rgba(15,23,42,0.06)] bottom-nav-safe">
+    <div class="max-w-2xl mx-auto grid grid-cols-5 h-16">
+      <button type="button" onclick="switchTab('calculadora')" id="nav-calculadora" class="flex flex-col items-center justify-center gap-1 transition text-[#1D4ED8] font-bold">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><rect x="4" y="2" width="16" height="20" rx="2"></rect><line x1="8" y1="6" x2="16" y2="6"></line><line x1="8" y1="10" x2="8" y2="10.01"></line><line x1="12" y1="10" x2="12" y2="10.01"></line><line x1="16" y1="10" x2="16" y2="10.01"></line><line x1="8" y1="14" x2="8" y2="14.01"></line><line x1="12" y1="14" x2="12" y2="14.01"></line><line x1="16" y1="14" x2="16" y2="14.01"></line><line x1="8" y1="18" x2="16" y2="18"></line></svg>
+        <span class="text-[10px]">Calculadora</span>
+      </button>
+
+      <button type="button" onclick="switchTab('causas')" id="nav-causas" class="relative flex flex-col items-center justify-center gap-1 text-slate-500 font-semibold transition">
+        <div class="relative">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"></path></svg>
+          <span id="nav-causas-badge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+        </div>
+        <span class="text-[10px]">Causas</span>
+      </button>
+
+      <button type="button" onclick="switchTab('oficios')" id="nav-oficios" class="relative flex flex-col items-center justify-center gap-1 text-slate-500 font-semibold transition">
+        <div class="relative">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg>
+          <span id="nav-oficios-badge" class="hidden absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-amber-600 text-white text-[10px] font-extrabold flex items-center justify-center">0</span>
+        </div>
+        <span class="text-[10px]">Oficios</span>
+      </button>
+
+      <button type="button" onclick="switchTab('ajustes')" id="nav-ajustes" class="flex flex-col items-center justify-center gap-1 transition text-slate-500 font-semibold">
+        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"></path></svg>
+        <span class="text-[10px]">Feriados</span>
+      </button>
+
+      <button type="button" onclick="switchTab('sincronizacion')" id="nav-sincronizacion" class="relative flex flex-col items-center justify-center gap-1 transition text-slate-500 font-semibold">
+        <div class="relative">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path><path d="M3 3v5h5"></path><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"></path><path d="M16 16h5v5"></path></svg>
+          <span id="nav-sync-badge" class="hidden absolute -top-0.5 -right-1.5 w-2 h-2 rounded-full bg-emerald-500"></span>
+        </div>
+        <span class="text-[10px]">Sincronización</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL CAUSA -->
+  <div id="modal-causa" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-[#0F172A] text-white flex items-center justify-between">
+        <h3 id="modal-causa-title" class="text-base font-extrabold">Nueva Causa Judicial</h3>
+        <button type="button" onclick="closeCausaModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white">✕</button>
+      </div>
+      <form onsubmit="saveCausaForm(event)" class="p-5 overflow-y-auto space-y-3 text-xs">
+        <input type="hidden" id="causa-id">
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block font-bold text-slate-700 mb-1">N.º de Proceso *</label><input type="text" id="causa-numero" required placeholder="10333-2026-00412" class="w-full h-10 px-3 rounded-xl border border-slate-300 font-semibold"></div>
+          <div><label class="block font-bold text-slate-700 mb-1">Materia *</label>
+            <select id="causa-materia" class="w-full h-10 px-2.5 rounded-xl border border-slate-300 font-semibold bg-white">
+              <option value="Civil">Civil</option><option value="Laboral">Laboral</option><option value="Familia / Niñez">Familia / Niñez</option><option value="Penal">Penal (COIP)</option><option value="Tributario">Tributario</option><option value="Contencioso Administrativo">Contencioso Admin.</option><option value="Constitucional">Constitucional</option><option value="Inquilinato">Inquilinato</option><option value="Otra materia">Otra materia</option>
+            </select>
+          </div>
+        </div>
+        <div><label class="block font-bold text-slate-700 mb-1">Unidad Judicial / Tribunal *</label><input type="text" id="causa-unidad" required placeholder="Ej. Unidad Judicial Civil de Ibarra" class="w-full h-10 px-3 rounded-xl border border-slate-300"></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block font-bold text-slate-700 mb-1">Actor *</label><input type="text" id="causa-actor" required class="w-full h-10 px-3 rounded-xl border border-slate-300"></div>
+          <div><label class="block font-bold text-slate-700 mb-1">Demandado *</label><input type="text" id="causa-demandado" required class="w-full h-10 px-3 rounded-xl border border-slate-300"></div>
+        </div>
+        <div><label class="block font-bold text-slate-700 mb-1">Actuación / Escrito Pendiente *</label><input type="text" id="causa-actuacion" required class="w-full h-10 px-3 rounded-xl border border-slate-300 font-semibold"></div>
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block font-bold text-slate-700 mb-1">Fecha Vencimiento *</label><input type="date" id="causa-vencimiento" required class="w-full h-10 px-3 rounded-xl border border-slate-300 font-bold"></div>
+          <div><label class="block font-bold text-slate-700 mb-1">Hora Límite</label><select id="causa-hora" class="w-full h-10 px-2.5 rounded-xl border border-slate-300 font-semibold bg-white"><option value="17:00">17:00 (Ventanilla)</option><option value="23:59">23:59 (E-SATJE)</option></select></div>
+        </div>
+        <div><label class="block font-bold text-slate-700 mb-1">Regla aplicada / Nota</label><input type="text" id="causa-regla" class="w-full h-10 px-3 rounded-xl border border-slate-300"></div>
+        <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/90">
+          <label class="flex items-start gap-2 cursor-pointer select-none"><input type="checkbox" id="causa-privacy-checkbox" onchange="handlePrivacyAcceptanceChange(this.checked)" class="mt-0.5 w-4 h-4 accent-[#1D4ED8] rounded shrink-0"><span class="text-[11px] text-slate-600">He leído y acepto la <button type="button" onclick="openPrivacyModal()" class="font-bold text-[#1D4ED8] underline">Política de Privacidad</button> y asumo la responsabilidad por los datos registrados conforme a la LOPDP.</span></label>
+        </div>
+        <div class="pt-1 flex gap-2"><button type="button" onclick="closeCausaModal()" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold">Cancelar</button><button type="submit" class="flex-1 py-3 rounded-xl bg-[#0F172A] text-white font-bold">Guardar Causa</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL BITÁCORA -->
+  <div id="modal-bitacora" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-[#1E293B] text-white flex items-center justify-between">
+        <div><h3 class="text-sm font-extrabold">Bitácora de Providencias</h3><p id="bitacora-causa-subtitle" class="text-[11px] text-amber-400 font-semibold"></p></div>
+        <button type="button" onclick="closeBitacoraModal()" class="p-1.5 rounded-lg bg-slate-700 text-slate-300">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 flex-1">
+        <form onsubmit="addBitacoraEntry(event)" class="flex gap-2">
+          <input type="hidden" id="bitacora-causa-id"><input type="text" id="bitacora-text" required placeholder="Ej. Se presentó escrito..." class="flex-1 h-10 px-3 rounded-xl border border-slate-300 text-xs">
+          <button type="submit" class="px-4 h-10 rounded-xl bg-[#1D4ED8] text-white text-xs font-bold">Añadir</button>
+        </form>
+        <div id="bitacora-entries" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL OFICIO -->
+  <div id="modal-oficio" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-[#1D4ED8] text-white flex items-center justify-between"><h3 id="modal-oficio-title" class="text-base font-extrabold">Nuevo Oficio</h3><button type="button" onclick="closeOficioModal()" class="p-1.5 rounded-lg bg-blue-800 text-blue-100">✕</button></div>
+      <form onsubmit="saveOficioForm(event)" class="p-5 overflow-y-auto space-y-3 text-xs">
+        <input type="hidden" id="oficio-id">
+        <div class="grid grid-cols-2 gap-3">
+          <div><label class="block font-bold text-slate-700 mb-1">N.º de Oficio *</label><input type="text" id="oficio-numero" required class="w-full h-10 px-3 rounded-xl border border-slate-300 font-semibold"></div>
+          <div><label class="block font-bold text-slate-700 mb-1">Proceso Asociado</label><input type="text" id="oficio-proceso" class="w-full h-10 px-3 rounded-xl border border-slate-300"></div>
+        </div>
+        <div><label class="block font-bold text-slate-700 mb-1">Institución Destinataria *</label><input type="text" id="oficio-institucion" required class="w-full h-10 px-3 rounded-xl border border-slate-300 font-semibold"></div>
+        <div><label class="block font-bold text-slate-700 mb-1">Objeto / Información solicitada *</label><input type="text" id="oficio-asunto" required class="w-full h-10 px-3 rounded-xl border border-slate-300"></div>
+        <div class="grid grid-cols-3 gap-2">
+          <div><label class="block font-bold text-slate-700 mb-1">Entrega *</label><input type="date" id="oficio-entrega" required onchange="previewOficioDeadline()" class="w-full h-10 px-2 rounded-xl border border-slate-300 font-semibold"></div>
+          <div><label class="block font-bold text-slate-700 mb-1">Días *</label><input type="number" id="oficio-dias" min="1" max="365" value="5" required oninput="previewOficioDeadline()" class="w-full h-10 px-2.5 rounded-xl border border-slate-300 font-bold text-center"></div>
+          <div><label class="block font-bold text-slate-700 mb-1">Cómputo</label><select id="oficio-tipo" onchange="previewOficioDeadline()" class="w-full h-10 px-2 rounded-xl border border-slate-300 font-semibold bg-white"><option value="termino">Término</option><option value="plazo">Plazo</option></select></div>
+        </div>
+        <div class="bg-blue-50 border border-blue-200 rounded-xl p-2.5 flex items-center justify-between"><span class="text-blue-900 font-semibold">Límite calculado:</span><span id="oficio-preview-limite" class="font-extrabold text-[#1D4ED8]">--</span></div>
+        <div><label class="block font-bold text-slate-700 mb-1">Estado</label><select id="oficio-estado" class="w-full h-10 px-3 rounded-xl border border-slate-300 font-bold bg-white"><option value="Enviado">Enviado</option><option value="En espera">En espera</option><option value="Para insistencia">Para insistencia</option><option value="Contestado">Contestado</option></select></div>
+        <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-200/90">
+          <label class="flex items-start gap-2 cursor-pointer select-none"><input type="checkbox" id="oficio-privacy-checkbox" onchange="handlePrivacyAcceptanceChange(this.checked)" class="mt-0.5 w-4 h-4 accent-[#1D4ED8] rounded shrink-0"><span class="text-[11px] text-slate-600">He leído y acepto la <button type="button" onclick="openPrivacyModal()" class="font-bold text-[#1D4ED8] underline">Política de Privacidad</button> y asumo la responsabilidad por los datos registrados conforme a la LOPDP.</span></label>
+        </div>
+        <div class="pt-1 flex gap-2"><button type="button" onclick="closeOficioModal()" class="flex-1 py-3 rounded-xl bg-slate-100 text-slate-700 font-bold">Cancelar</button><button type="submit" class="flex-1 py-3 rounded-xl bg-[#1D4ED8] text-white font-bold">Guardar Oficio</button></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL PRIVACIDAD -->
+  <div id="modal-privacidad" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-2xl shadow-2xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-[#0F172A] text-white flex items-center justify-between">
+        <div><h3 class="text-sm font-extrabold">Política de Privacidad y Aviso Legal</h3><p class="text-[11px] text-amber-400 font-semibold">OsejoLexPlazos · LOPDP Ecuador</p></div>
+        <button type="button" onclick="closePrivacyModal()" class="p-1.5 rounded-lg bg-slate-800 text-slate-300">✕</button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-3 text-xs text-slate-700 leading-relaxed flex-1">
+        <p class="font-bold text-slate-900">1. Almacenamiento local</p><p>OsejoLexPlazos guarda los registros en el almacenamiento local de tu dispositivo. El desarrollador no opera servidores centrales ni recopila los expedientes ingresados.</p>
+        <p class="font-bold text-slate-900">2. Responsabilidad bajo la LOPDP</p><p>Cada usuario es exclusivamente responsable de la licitud, exactitud y confidencialidad de los datos personales y procesales que registre conforme a la Ley Orgánica de Protección de Datos Personales del Ecuador.</p>
+        <p class="font-bold text-slate-900">3. Google Drive opcional</p><p>La sincronización en la nube crea un respaldo únicamente en tu propia cuenta de Google (drive.file) bajo las políticas y términos de Google.</p>
+        <p class="font-bold text-slate-900">4. Alcance referencial</p><p>Los cómputos son referenciales; cada profesional debe verificar las providencias y notificaciones oficiales antes del vencimiento.</p>
+      </div>
+      <div class="p-4 border-t border-slate-100 bg-slate-50 flex gap-2">
+        <button type="button" onclick="acceptPrivacyFromModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-[#1D4ED8] text-white text-xs font-extrabold">Aceptar y continuar</button>
+        <button type="button" onclick="closePrivacyModal()" class="py-2.5 px-4 rounded-xl bg-slate-200 text-slate-800 text-xs font-bold">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const GOOGLE_CLIENT_ID = "678873208344-9s5svjseg4ndftcq1jbrjqe53dbjnron.apps.googleusercontent.com";
+    const STORAGE_KEY = "osejolexplazos_ec_v1";
+    const GOOGLE_SESSION_KEY = "osejolexplazos_google_session_v1";
+    const PRIVACY_ACCEPTED_KEY = "osejolexplazos_privacy_accepted_v1";
+    const DRIVE_BACKUP_FILENAME = "OsejoLexPlazos_Respaldo.json";
+    const DAYS_ES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+    const MONTHS_ES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then(r => r.forEach(x => x.unregister())).catch(() => {});
+    }
+
+    const DEFAULT_HOLIDAYS = [
+      { id: "ec-2026-01", date: "2026-01-01", name: "Año Nuevo", type: "Nacional", active: true },
+      { id: "ec-2026-02", date: "2026-02-16", name: "Carnaval (Lunes)", type: "Nacional", active: true },
+      { id: "ec-2026-03", date: "2026-02-17", name: "Carnaval (Martes)", type: "Nacional", active: true },
+      { id: "ec-2026-04", date: "2026-04-03", name: "Viernes Santo", type: "Nacional", active: true },
+      { id: "ec-2026-05", date: "2026-05-01", name: "Día del Trabajo", type: "Nacional", active: true },
+      { id: "ec-2026-06", date: "2026-05-25", name: "Batalla del Pichincha (Traslado 24 mayo)", type: "Nacional", active: true },
+      { id: "ec-2026-07", date: "2026-08-10", name: "Primer Grito de Independencia", type: "Nacional", active: true },
+      { id: "ec-2026-08", date: "2026-10-09", name: "Independencia de Guayaquil", type: "Nacional", active: true },
+      { id: "ec-2026-09", date: "2026-11-02", name: "Día de los Difuntos", type: "Nacional", active: true },
+      { id: "ec-2026-10", date: "2026-11-03", name: "Independencia de Cuenca", type: "Nacional", active: true },
+      { id: "ec-2026-11", date: "2026-12-25", name: "Navidad", type: "Nacional", active: true },
+      { id: "ec-2027-01", date: "2027-01-01", name: "Año Nuevo", type: "Nacional", active: true },
+      { id: "ec-2027-02", date: "2027-02-08", name: "Carnaval (Lunes)", type: "Nacional", active: true },
+      { id: "ec-2027-03", date: "2027-02-09", name: "Carnaval (Martes)", type: "Nacional", active: true },
+      { id: "ec-2027-04", date: "2027-03-26", name: "Viernes Santo", type: "Nacional", active: true },
+      { id: "ec-2027-05", date: "2027-04-30", name: "Día del Trabajo (Traslado)", type: "Nacional", active: true },
+      { id: "ec-2027-06", date: "2027-05-24", name: "Batalla del Pichincha", type: "Nacional", active: true },
+      { id: "ec-2027-07", date: "2027-08-09", name: "Primer Grito de Independencia (Traslado)", type: "Nacional", active: true },
+      { id: "ec-2027-08", date: "2027-10-08", name: "Independencia de Guayaquil (Traslado)", type: "Nacional", active: true },
+      { id: "ec-2027-09", date: "2027-11-02", name: "Día de los Difuntos", type: "Nacional", active: true },
+      { id: "ec-2027-10", date: "2027-11-03", name: "Independencia de Cuenca", type: "Nacional", active: true },
+      { id: "ec-2027-11", date: "2027-12-24", name: "Navidad (Traslado)", type: "Nacional", active: true }
+    ];
+
+    const SHORTCUTS = [
+      { id: "sc-3", mode: "termino", amount: 3, label: "3 días (Término)", desc: "Aclaración / Ampliación / Providencia" },
+      { id: "sc-5", mode: "termino", amount: 5, label: "5 días (Término)", desc: "Apelación Niñez y Adolescencia" },
+      { id: "sc-10", mode: "termino", amount: 10, label: "10 días (Término)", desc: "Apelación Auto/Sentencia / Sumario Especial" },
+      { id: "sc-15", mode: "termino", amount: 15, label: "15 días (Término)", desc: "Contestación Sumario / Ejecutivo" },
+      { id: "sc-30", mode: "termino", amount: 30, label: "30 días (Término)", desc: "Contestación Ordinario / Casación" },
+      { id: "sc-coa", mode: "termino", amount: 10, label: "10 días (Término)", desc: "Impugnación / Reclamo Administrativo (COA)" },
+      { id: "sc-coip", mode: "plazo", amount: 90, label: "90 días (Plazo)", desc: "Instrucción Fiscal (COIP)" },
+      { id: "sc-trib", mode: "termino", amount: 60, label: "60 días (Término)", desc: "Impugnación Tributaria (Art. 306 COGEP)" }
+    ];
+
+    let privacyAccepted = false;
+    let googleAuth = { accessToken: "", expiresAt: 0, email: "", connected: false };
+    let googleTokenClient = null;
+    let drivePushTimer = null;
+    let appState = { updatedAt: 0, holidays: [], receso: { active: false, region: "sierra", start: "2026-08-01", end: "2026-08-15" }, causas: [], oficios: [] };
+    let calcState = { mode: "termino", startDate: "", amount: 10, unitType: "months", concept: "Apelación Auto/Sentencia / Sumario Especial", hour: "17:00", activeShortcutId: "sc-10", lastResult: null };
+    let currentCausaFilter = "todas";
+    let currentOficioFilter = "todos";
+
+    function getLocalTodayStr() { const n = new Date(); return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`; }
+    function parseDate(str) { const [y, m, d] = str.split('-').map(Number); return new Date(y, m - 1, d, 12, 0, 0); }
+    function formatDateStr(d) { return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; }
+    function addDays(d, days) { const c = new Date(d.getTime()); c.setDate(c.getDate() + days); return c; }
+    function formatHumanLong(s) { if (!s) return "--"; const d = parseDate(s); return `${DAYS_ES[d.getDay()]}, ${d.getDate()} de ${MONTHS_ES[d.getMonth()]} de ${d.getFullYear()}`; }
+    function formatHumanShort(s) { if (!s) return "--"; const d = parseDate(s); const m = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"]; return `${d.getDate()} ${m[d.getMonth()]} ${d.getFullYear()}`; }
+    function diffCalendarDays(a, b) { return Math.round((parseDate(b) - parseDate(a)) / 86400000); }
+    function escapeHtml(s) { return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+    function dismissFloatingAd() { const ad = document.getElementById("floating-ad-box"); if (ad) ad.classList.add("hidden"); }
+    function openPrivacyModal() { document.getElementById("modal-privacidad").classList.remove("hidden"); }
+    function closePrivacyModal() { document.getElementById("modal-privacidad").classList.add("hidden"); }
+    function syncAllPrivacyCheckboxes() { ["privacy-accept-checkbox", "causa-privacy-checkbox", "oficio-privacy-checkbox"].forEach(id => { const el = document.getElementById(id); if (el) el.checked = privacyAccepted; }); }
+    function acceptPrivacyFromModal() { privacyAccepted = true; localStorage.setItem(PRIVACY_ACCEPTED_KEY, "1"); syncAllPrivacyCheckboxes(); updatePrivacyLockUI(); closePrivacyModal(); showToast("Política de Privacidad aceptada"); }
+    function handlePrivacyAcceptanceChange(c) { privacyAccepted = !!c; if (privacyAccepted) localStorage.setItem(PRIVACY_ACCEPTED_KEY, "1"); else localStorage.removeItem(PRIVACY_ACCEPTED_KEY); syncAllPrivacyCheckboxes(); updatePrivacyLockUI(); }
+    function loadPrivacyAcceptance() { privacyAccepted = localStorage.getItem(PRIVACY_ACCEPTED_KEY) === "1"; syncAllPrivacyCheckboxes(); updatePrivacyLockUI(); }
+    function updatePrivacyLockUI() { const b = document.getElementById("btn-google-signin"); const h = document.getElementById("privacy-lock-hint"); if (b) b.disabled = !privacyAccepted; if (h) h.classList.toggle("hidden", privacyAccepted); }
+
+    function loadGoogleSession() {
+      try {
+        const s = JSON.parse(localStorage.getItem(GOOGLE_SESSION_KEY) || "null");
+        if (s && typeof s === "object") {
+          googleAuth.email = s.email || ""; googleAuth.connected = !!s.connected;
+          if (s.accessToken && s.expiresAt && Date.now() < s.expiresAt - 60000) { googleAuth.accessToken = s.accessToken; googleAuth.expiresAt = s.expiresAt; }
+        }
+      } catch (e) {}
+      updateGoogleSyncUI();
+    }
+    function saveGoogleSession() { localStorage.setItem(GOOGLE_SESSION_KEY, JSON.stringify(googleAuth)); updateGoogleSyncUI(); }
+    function initGoogleIdentity() {
+      if (!GOOGLE_CLIENT_ID || !window.google || !google.accounts || !google.accounts.oauth2) return;
+      googleTokenClient = google.accounts.oauth2.initTokenClient({
+        client_id: GOOGLE_CLIENT_ID,
+        scope: "https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.email",
+        callback: async (r) => {
+          if (r.error) { setDriveStatus("No se completó el inicio de sesión", "red"); showToast("No se pudo iniciar sesión con Google", "error"); return; }
+          googleAuth.accessToken = r.access_token; googleAuth.expiresAt = Date.now() + (Number(r.expires_in || 3500) * 1000); googleAuth.connected = true;
+          try { const u = await (await fetch("https://www.googleapis.com/oauth2/v3/userinfo", { headers: { Authorization: `Bearer ${googleAuth.accessToken}` } })).json(); if (u && u.email) googleAuth.email = u.email; } catch (e) {}
+          saveGoogleSession(); showToast("Sesión iniciada con Google Drive"); syncWithGoogleDrive(true);
+        }
+      });
+    }
+    function handleGoogleSignIn() {
+      if (!privacyAccepted) { showToast("Primero acepta la Política de Privacidad", "error"); return; }
+      if (!googleTokenClient) initGoogleIdentity();
+      if (!googleTokenClient) { showToast("Cargando Google, intenta en un segundo...", "error"); return; }
+      googleTokenClient.requestAccessToken({ prompt: googleAuth.email ? "" : "select_account" });
+    }
+    function handleGoogleSignOut() {
+      if (googleAuth.accessToken && window.google && google.accounts) google.accounts.oauth2.revoke(googleAuth.accessToken, () => {});
+      googleAuth = { accessToken: "", expiresAt: 0, email: "", connected: false }; localStorage.removeItem(GOOGLE_SESSION_KEY); updateGoogleSyncUI(); showToast("Sesión de Google cerrada");
+    }
+    function updateGoogleSyncUI() {
+      const outB = document.getElementById("google-logged-out-box"), inB = document.getElementById("google-logged-in-box"), em = document.getElementById("google-user-email"), sub = document.getElementById("google-auth-subtitle"), nb = document.getElementById("nav-sync-badge");
+      if (googleAuth.connected) { outB.classList.add("hidden"); inB.classList.remove("hidden"); em.textContent = googleAuth.email || "Cuenta conectada"; sub.textContent = "Respaldo activo en Google Drive"; nb.classList.remove("hidden"); }
+      else { outB.classList.remove("hidden"); inB.classList.add("hidden"); sub.textContent = "Inicia sesión con tu cuenta de Google para sincronizar automáticamente"; nb.classList.add("hidden"); setDriveStatus("Desconectado", "slate"); }
+      updatePrivacyLockUI();
+    }
+    function setDriveStatus(t, c = "emerald") {
+      const el = document.getElementById("drive-sync-status"), dot = document.getElementById("drive-sync-dot");
+      if (el) el.textContent = t;
+      if (dot) { const m = { emerald: "bg-emerald-500", amber: "bg-amber-500", red: "bg-red-500", slate: "bg-slate-300" }; dot.className = `w-2.5 h-2.5 rounded-full mt-1.5 shrink-0 ${m[c] || m.slate}`; }
+    }
+    async function ensureValidToken(interactive = false) {
+      if (googleAuth.accessToken && Date.now() < googleAuth.expiresAt - 60000) return googleAuth.accessToken;
+      if (!googleAuth.connected || !privacyAccepted) return null;
+      if (!googleTokenClient) initGoogleIdentity();
+      if (!googleTokenClient) return null;
+      return new Promise(res => {
+        const prev = googleTokenClient.callback;
+        googleTokenClient.callback = resp => { googleTokenClient.callback = prev; if (resp && resp.access_token) { googleAuth.accessToken = resp.access_token; googleAuth.expiresAt = Date.now() + (Number(resp.expires_in || 3500) * 1000); saveGoogleSession(); res(resp.access_token); } else res(null); };
+        googleTokenClient.requestAccessToken({ prompt: interactive ? "" : "none" });
+      });
+    }
+    async function findDriveBackupFile(token) {
+      const q = encodeURIComponent(`name='${DRIVE_BACKUP_FILENAME}' and trashed=false`);
+      const d = await (await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)&spaces=drive`, { headers: { Authorization: `Bearer ${token}` } })).json();
+      return d.files && d.files.length ? d.files[0] : null;
+    }
+    async function uploadToGoogleDrive(token, id = null) {
+      const b = "osejo_" + Date.now();
+      const body = [`--${b}`, "Content-Type: application/json; charset=UTF-8\r\n", JSON.stringify({ name: DRIVE_BACKUP_FILENAME, mimeType: "application/json" }), `--${b}`, "Content-Type: application/json; charset=UTF-8\r\n", JSON.stringify(appState), `--${b}--`].join("\r\n");
+      const url = id ? `https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=multipart` : "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart";
+      const r = await fetch(url, { method: id ? "PATCH" : "POST", headers: { Authorization: `Bearer ${token}`, "Content-Type": `multipart/related; boundary=${b}` }, body });
+      if (!r.ok) throw new Error("Drive error");
+    }
+    async function pushToGoogleDrive(manual = false) {
+      if (!googleAuth.connected || !privacyAccepted) return;
+      const t = await ensureValidToken(manual);
+      if (!t) { setDriveStatus("Toca 'Sincronizar ahora' para renovar", "amber"); return; }
+      try { setDriveStatus("Guardando en Drive...", "amber"); const ex = await findDriveBackupFile(t); await uploadToGoogleDrive(t, ex ? ex.id : null); setDriveStatus(`Sincronizado (${new Date().toLocaleTimeString("es-EC",{hour:"2-digit",minute:"2-digit"})})`, "emerald"); if (manual) showToast("Respaldo guardado en Google Drive"); }
+      catch (e) { setDriveStatus("Error al guardar en Drive", "red"); if (manual) showToast("No se pudo guardar en Drive", "error"); }
+    }
+    async function syncWithGoogleDrive(manual = false) {
+      if (!googleAuth.connected || !privacyAccepted) return;
+      const t = await ensureValidToken(manual);
+      if (!t) { setDriveStatus("Sesión expirada · Pulsa 'Sincronizar ahora'", "amber"); return; }
+      try {
+        setDriveStatus("Comprobando Drive...", "amber");
+        const ex = await findDriveBackupFile(t);
+        if (!ex) { await uploadToGoogleDrive(t, null); setDriveStatus("Respaldo creado en Drive", "emerald"); if (manual) showToast("Respaldo creado en Drive"); return; }
+        const remote = await (await fetch(`https://www.googleapis.com/drive/v3/files/${ex.id}?alt=media`, { headers: { Authorization: `Bearer ${t}` } })).json();
+        const rt = Number(remote?.updatedAt || 0), lt = Number(appState.updatedAt || 0);
+        if (rt > lt) {
+          appState.updatedAt = rt;
+          if (Array.isArray(remote.holidays) && remote.holidays.length) appState.holidays = remote.holidays;
+          if (remote.receso) appState.receso = remote.receso;
+          if (Array.isArray(remote.causas)) appState.causas = remote.causas;
+          if (Array.isArray(remote.oficios)) appState.oficios = remote.oficios;
+          saveState(true); renderRecesoUI(); renderHolidays(); renderCausas(); renderOficios(); runCalculation();
+          setDriveStatus("Actualizado desde Drive", "emerald"); if (manual) showToast("Datos descargados desde Drive");
+        } else if (lt > rt) { await uploadToGoogleDrive(t, ex.id); setDriveStatus("Sincronizado en Drive", "emerald"); if (manual) showToast("Cambios subidos a Drive"); }
+        else { setDriveStatus("Al día con Google Drive", "emerald"); if (manual) showToast("Tus datos ya están al día"); }
+      } catch (e) { setDriveStatus("Sin conexión con Drive", "red"); if (manual) showToast("Error al sincronizar", "error"); }
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          appState.updatedAt = p.updatedAt || 0;
+          appState.holidays = Array.isArray(p.holidays) && p.holidays.length ? p.holidays : [...DEFAULT_HOLIDAYS];
+          appState.receso = p.receso || appState.receso;
+          appState.causas = Array.isArray(p.causas) ? p.causas : [];
+          appState.oficios = Array.isArray(p.oficios) ? p.oficios : [];
+        } else {
+          appState = { updatedAt: 1, holidays: [...DEFAULT_HOLIDAYS], receso: { active: false, region: "sierra", start: "2026-08-01", end: "2026-08-15" }, causas: [], oficios: [] };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        }
+      } catch (e) { appState.holidays = [...DEFAULT_HOLIDAYS]; }
+    }
+    function saveState(skipCloud = false) {
+      if (!skipCloud) appState.updatedAt = Date.now();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      updateGlobalBadges();
+      if (!skipCloud && googleAuth.connected && privacyAccepted) { clearTimeout(drivePushTimer); drivePushTimer = setTimeout(() => pushToGoogleDrive(false), 1200); }
+    }
+
+    function checkNonWorkingReason(dateStr) {
+      const d = parseDate(dateStr), dow = d.getDay();
+      const h = appState.holidays.find(x => x.active && x.date === dateStr);
+      if (h) return { isNonWorking: true, reason: `Feriado: ${h.name}` };
+      if (appState.receso?.active && appState.receso.start && appState.receso.end && dateStr >= appState.receso.start && dateStr <= appState.receso.end) return { isNonWorking: true, reason: "Receso Judicial (Vacancia)" };
+      if (dow === 0 || dow === 6) return { isNonWorking: true, reason: dow === 6 ? "Sábado" : "Domingo" };
+      return { isNonWorking: false, reason: "Día hábil" };
+    }
+
+    function calculateLegalDate({ mode, startDateStr, amount, unitType = "months" }) {
+      const startObj = parseDate(startDateStr), num = Math.max(1, parseInt(amount, 10) || 1), breakdown = [];
+      let skippedCount = 0;
+      breakdown.push({ date: startDateStr, status: "base", label: "Día de citación / notificación (No se cuenta)" });
+      if (mode === "termino") {
+        let cursor = addDays(startObj, 1), counted = 0, first = null, s = 0;
+        while (counted < num && s++ < 5000) {
+          const dStr = formatDateStr(cursor), chk = checkNonWorkingReason(dStr);
+          if (chk.isNonWorking) { skippedCount++; breakdown.push({ date: dStr, status: "skipped", label: `Omitido (${chk.reason})` }); }
+          else { counted++; if (!first) first = dStr; breakdown.push({ date: dStr, status: counted === num ? "due" : "counted", label: counted === num ? `Día ${counted}/${num} — VENCIMIENTO` : `Día hábil ${counted}/${num}` }); }
+          if (counted < num) cursor = addDays(cursor, 1);
+        }
+        const due = formatDateStr(cursor);
+        return { dueDateStr: due, firstEffectiveDate: first || due, calendarDays: diffCalendarDays(startDateStr, due), skippedCount, breakdown };
+      }
+      if (mode === "plazo") {
+        let cursor = addDays(startObj, 1); const first = formatDateStr(cursor);
+        for (let i = 1; i <= num; i++) {
+          const dStr = formatDateStr(cursor), chk = checkNonWorkingReason(dStr);
+          if (i < num) { breakdown.push({ date: dStr, status: "counted", label: `Día corrido ${i}/${num}` }); cursor = addDays(cursor, 1); }
+          else if (!chk.isNonWorking) { breakdown.push({ date: dStr, status: "due", label: `Día corrido ${i}/${num} — VENCIMIENTO` }); }
+          else {
+            breakdown.push({ date: dStr, status: "skipped", label: `Día ${i} inhábil (${chk.reason}) — Prorroga` }); skippedCount++;
+            let s = 0; while (s++ < 365) { cursor = addDays(cursor, 1); const ns = formatDateStr(cursor), nc = checkNonWorkingReason(ns); if (nc.isNonWorking) { skippedCount++; breakdown.push({ date: ns, status: "skipped", label: `Prórroga omitida (${nc.reason})` }); } else { breakdown.push({ date: ns, status: "due", label: "Siguiente día hábil — VENCIMIENTO" }); break; } }
+          }
+        }
+        const due = formatDateStr(cursor);
+        return { dueDateStr: due, firstEffectiveDate: first, calendarDays: diffCalendarDays(startDateStr, due), skippedCount, breakdown };
+      }
+      let target = new Date(startObj.getTime()), origDay = target.getDate();
+      if (unitType === "years") target.setFullYear(target.getFullYear() + num); else target.setMonth(target.getMonth() + num);
+      if (target.getDate() < origDay) target.setDate(0);
+      const first = formatDateStr(addDays(startObj, 1)); let dueStr = formatDateStr(target), ic = checkNonWorkingReason(dueStr);
+      if (!ic.isNonWorking) breakdown.push({ date: dueStr, status: "due", label: "Cumplimiento — VENCIMIENTO" });
+      else {
+        breakdown.push({ date: dueStr, status: "skipped", label: `Inhábil (${ic.reason}) — Prorroga` }); skippedCount++;
+        let s = 0; while (s++ < 365) { target = addDays(target, 1); const ns = formatDateStr(target), nc = checkNonWorkingReason(ns); if (nc.isNonWorking) { skippedCount++; breakdown.push({ date: ns, status: "skipped", label: `Omitido (${nc.reason})` }); } else { dueStr = ns; breakdown.push({ date: ns, status: "due", label: "Siguiente día hábil — VENCIMIENTO" }); break; } }
+      }
+      return { dueDateStr: dueStr, firstEffectiveDate: first, calendarDays: diffCalendarDays(startDateStr, dueStr), skippedCount, breakdown };
+    }
+
+    function countBusinessDaysFromToday(targetDateStr) {
+      const todayStr = getLocalTodayStr();
+      if (targetDateStr === todayStr) return 0;
+      if (targetDateStr < todayStr) return diffCalendarDays(todayStr, targetDateStr);
+      let cursor = addDays(parseDate(todayStr), 1), bd = 0, s = 0;
+      while (formatDateStr(cursor) <= targetDateStr && s++ < 3000) { if (!checkNonWorkingReason(formatDateStr(cursor)).isNonWorking) bd++; cursor = addDays(cursor, 1); }
+      return bd;
+    }
+
+    function renderShortcuts() {
+      document.getElementById("shortcuts-container").innerHTML = SHORTCUTS.map(sc => {
+        const a = calcState.activeShortcutId === sc.id;
+        return `<button type="button" onclick="applyShortcut('${sc.id}')" class="text-left px-3 py-2 rounded-xl border transition flex items-center justify-between gap-2 ${a ? 'bg-blue-50 border-[#1D4ED8] ring-1 ring-[#1D4ED8]' : 'bg-white border-slate-200 hover:bg-slate-50'}"><div class="min-w-0"><span class="block text-xs font-extrabold ${a ? 'text-[#1D4ED8]' : 'text-slate-800'}">${sc.label}</span><span class="block text-[11px] text-slate-500 truncate">${sc.desc}</span></div><span class="shrink-0 w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${a ? 'bg-[#1D4ED8] text-white' : 'bg-slate-100 text-slate-400'}">→</span></button>`;
+      }).join("");
+    }
+    function applyShortcut(id) { const sc = SHORTCUTS.find(s => s.id === id); if (!sc) return; calcState.activeShortcutId = sc.id; calcState.mode = sc.mode; calcState.amount = sc.amount; calcState.concept = sc.desc; document.getElementById("calc-amount").value = sc.amount; document.getElementById("calc-concept").value = sc.desc; updateCalcModeUI(); renderShortcuts(); runCalculation(); }
+    function clearActiveShortcut() { calcState.activeShortcutId = null; renderShortcuts(); }
+    function setCalcMode(m) { calcState.mode = m; calcState.activeShortcutId = null; updateCalcModeUI(); renderShortcuts(); runCalculation(); }
+    function updateCalcModeUI() {
+      ["termino", "plazo", "meses"].forEach(m => { document.getElementById(`mode-${m}`).className = m === calcState.mode ? "calc-mode-btn py-2 px-2 rounded-lg text-xs font-bold text-center bg-[#0F172A] text-white shadow-sm" : "calc-mode-btn py-2 px-2 rounded-lg text-xs font-bold text-center text-slate-600 hover:text-slate-900"; });
+      const l = document.getElementById("calc-amount-label"), u = document.getElementById("unit-selector-wrapper"), c = document.getElementById("concept-input-wrapper");
+      if (calcState.mode === "termino") { l.textContent = "Días Hábiles"; u.style.display = "none"; c.className = "col-span-7"; }
+      else if (calcState.mode === "plazo") { l.textContent = "Días Corridos"; u.style.display = "none"; c.className = "col-span-7"; }
+      else { l.textContent = "Cantidad"; u.style.display = "block"; c.className = "col-span-12"; }
+    }
+    function setCalcToday() { document.getElementById("calc-start-date").value = getLocalTodayStr(); runCalculation(); }
+    function setDeadlineHour(h) {
+      calcState.hour = h;
+      document.getElementById("hour-17").className = h === "17:00" ? "px-2.5 py-1 rounded-lg text-xs font-bold bg-[#1D4ED8] text-white transition" : "px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200 transition";
+      document.getElementById("hour-23").className = h === "23:59" ? "px-2.5 py-1 rounded-lg text-xs font-bold bg-[#1D4ED8] text-white transition" : "px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-slate-600 border border-slate-200 transition";
+      runCalculation();
+    }
+    function runCalculation() {
+      const startDateStr = document.getElementById("calc-start-date").value || getLocalTodayStr();
+      const amount = parseInt(document.getElementById("calc-amount").value, 10) || 1;
+      const unitType = document.getElementById("calc-unit-type").value;
+      const concept = document.getElementById("calc-concept").value.trim();
+      calcState = { ...calcState, startDate: startDateStr, amount, unitType, concept };
+      const bc = checkNonWorkingReason(startDateStr);
+      document.getElementById("start-date-human").innerHTML = `${formatHumanLong(startDateStr)}${bc.isNonWorking ? ` · <span class="text-amber-700 font-bold">(${bc.reason})</span>` : ""}`;
+      const r = calculateLegalDate({ mode: calcState.mode, startDateStr, amount, unitType }); calcState.lastResult = r;
+      document.getElementById("res-badge-rule").textContent = calcState.mode === "termino" ? `TÉRMINO · ${amount} DÍA(S) HÁBIL(ES)` : calcState.mode === "plazo" ? `PLAZO · ${amount} DÍA(S) CORRIDO(S)` : `PLAZO CALENDARIO · ${amount} ${unitType === 'years' ? 'AÑO(S)' : 'MES(ES)'}`;
+      document.getElementById("res-main-date").textContent = formatHumanLong(r.dueDateStr);
+      document.getElementById("res-sub-info").textContent = `Hasta las ${calcState.hour} · Inicia el ${formatHumanShort(r.firstEffectiveDate)}`;
+      document.getElementById("res-calendar-days").textContent = `${r.calendarDays} día(s)`;
+      document.getElementById("res-skipped-count").textContent = `${r.skippedCount} día(s)`;
+      const diff = diffCalendarDays(getLocalTodayStr(), r.dueDateStr), rem = document.getElementById("res-remaining-days"), lbl = document.getElementById("res-remaining-label");
+      if (diff === 0) { rem.textContent = "HOY"; lbl.textContent = "vence"; } else if (diff > 0) { rem.textContent = `+${diff}`; lbl.textContent = "días nat."; } else { rem.textContent = `${diff}`; lbl.textContent = "vencido"; }
+      document.getElementById("res-breakdown-list").innerHTML = r.breakdown.map(it => `<div class="py-1 border-b border-slate-800/60"><span class="font-semibold text-slate-200">${formatHumanShort(it.date)}:</span> <span class="${it.status === 'due' ? 'text-emerald-300 font-bold' : it.status === 'skipped' ? 'text-amber-300' : 'text-slate-300'}">${it.label}</span></div>`).join("");
+    }
+    function toggleBreakdown() { document.getElementById("res-breakdown-list").classList.toggle("hidden"); document.getElementById("breakdown-chevron").classList.toggle("rotate-180"); }
+    function getCalcTextSummary() { if (!calcState.lastResult) return ""; const r = calcState.lastResult; return [`⚖️ CÁLCULO PROCESAL - OSEJOLEXPLAZOS`, calcState.concept ? `• Actuación: ${calcState.concept}` : null, `• Base: ${formatHumanLong(calcState.startDate)}`, `• Inicio: ${formatHumanLong(r.firstEffectiveDate)}`, `• VENCIMIENTO: ${formatHumanLong(r.dueDateStr)} (${calcState.hour})`].filter(Boolean).join("\n"); }
+    function copyCalcSummary() { navigator.clipboard?.writeText(getCalcTextSummary()).then(() => showToast("Detalle copiado")).catch(() => showToast("Copiado")); }
+    function exportCalcToICS() { if (!calcState.lastResult) return; downloadICSFile({ filename: `vencimiento-${calcState.lastResult.dueDateStr}.ics`, title: `⚖️ VENCE: ${calcState.concept || 'Término Judicial'}`, description: getCalcTextSummary(), dateStr: calcState.lastResult.dueDateStr, hourStr: calcState.hour }); }
+    function openCausaFromCalc() { if (!calcState.lastResult) return; openCausaModal(); document.getElementById("causa-actuacion").value = calcState.concept || ""; document.getElementById("causa-vencimiento").value = calcState.lastResult.dueDateStr; document.getElementById("causa-hora").value = calcState.hour; }
+
+    function getCausaUrgency(c) {
+      if (c.cumplida) return { level: "cumplida", badge: "CUMPLIDO", bg: "bg-emerald-100 text-emerald-800", border: "border-l-emerald-500" };
+      const dc = diffCalendarDays(getLocalTodayStr(), c.vencimiento), db = countBusinessDaysFromToday(c.vencimiento);
+      if (dc < 0) return { level: "urgente", badge: `VENCIDO (${Math.abs(dc)}d)`, bg: "bg-red-100 text-red-800", border: "border-l-red-600" };
+      if (dc === 0) return { level: "urgente", badge: `VENCE HOY · ${c.hora}`, bg: "bg-red-600 text-white", border: "border-l-red-600" };
+      if (db <= 3) return { level: "urgente", badge: `EN ${db} DÍA(S) HÁBIL(ES)`, bg: "bg-amber-100 text-amber-900", border: "border-l-amber-500" };
+      return { level: "curso", badge: `EN ${db} DÍAS HÁBILES`, bg: "bg-blue-50 text-[#1D4ED8]", border: "border-l-[#1D4ED8]" };
+    }
+    function setCausaFilter(f) {
+      currentCausaFilter = f;
+      ["todas", "urgentes", "curso", "cumplidas"].forEach(x => { document.getElementById(`filter-causa-${x}`).className = x === f ? "bg-[#0F172A] text-white rounded-xl p-2 text-center border border-slate-800 shadow-sm transition" : "bg-white text-slate-700 rounded-xl p-2 text-center border border-slate-200 transition"; });
+      renderCausas();
+    }
+    function renderCausas() {
+      const q = (document.getElementById("causa-search")?.value || "").toLowerCase().trim();
+      let u = 0, cu = 0, cm = 0;
+      const en = appState.causas.map(c => { const urg = getCausaUrgency(c); if (urg.level === "cumplida") cm++; else if (urg.level === "urgente") u++; else cu++; return { ...c, urg }; });
+      document.getElementById("count-causa-todas").textContent = appState.causas.length; document.getElementById("count-causa-urgentes").textContent = u; document.getElementById("count-causa-curso").textContent = cu; document.getElementById("count-causa-cumplidas").textContent = cm;
+      const fl = en.filter(c => (currentCausaFilter === "todas" || c.urg.level === currentCausaFilter) && (!q || `${c.numero} ${c.materia} ${c.actor} ${c.demandado} ${c.actuacion}`.toLowerCase().includes(q))).sort((a, b) => (a.cumplida === b.cumplida ? a.vencimiento.localeCompare(b.vencimiento) : a.cumplida ? 1 : -1));
+      const el = document.getElementById("causas-list");
+      if (!fl.length) { el.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center"><p class="text-sm font-bold text-slate-700">No hay procesos en esta vista</p><p class="text-xs text-slate-500 mt-1">Agrega una nueva causa o calcula un término y guárdalo directamente aquí.</p></div>`; return; }
+      el.innerHTML = fl.map(c => `<article class="bg-white rounded-2xl shadow-sm border border-slate-200 border-l-4 ${c.urg.border} p-4 space-y-2.5 ${c.cumplida ? 'opacity-75' : ''}"><div class="flex items-start justify-between gap-2"><div><span class="text-xs font-extrabold text-[#0F172A]">${escapeHtml(c.numero)}</span> <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100">${escapeHtml(c.materia)}</span><p class="text-[11px] text-slate-500 mt-0.5">${escapeHtml(c.unidad)}</p></div><span class="shrink-0 text-[10px] font-extrabold px-2.5 py-1 rounded-full ${c.urg.bg}">${c.urg.badge}</span></div><div class="bg-slate-50 rounded-xl px-3 py-2 text-xs font-bold text-slate-800">${escapeHtml(c.actor)} <span class="text-slate-400 font-normal">vs.</span> ${escapeHtml(c.demandado)}</div><p class="text-xs font-bold text-slate-900">${escapeHtml(c.actuacion)}</p><p class="text-[11px] font-extrabold text-[#1D4ED8]">${formatHumanLong(c.vencimiento)} · ${c.hora}</p><div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-1 flex-wrap"><button type="button" onclick="toggleCausaCumplida('${c.id}')" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold ${c.cumplida ? 'bg-slate-100 text-slate-700' : 'bg-emerald-50 text-emerald-700'}">${c.cumplida ? '↺ Reabrir' : '✓ Cumplido'}</button><div class="flex gap-1"><button type="button" onclick="openBitacoraModal('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Bitácora (${(c.notas||[]).length})</button><button type="button" onclick="exportCausaICS('${c.id}')" class="px-2 py-1.5 rounded-lg bg-blue-50 text-[#1D4ED8] text-[11px] font-bold">ICS</button><button type="button" onclick="editCausa('${c.id}')" class="px-2 py-1.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-bold">Editar</button><button type="button" onclick="deleteCausa('${c.id}')" class="px-2 py-1.5 rounded-lg bg-red-50 text-red-600 text-[11px] font-bold">✕</button></div></div></article>`).join("");
+    }
+    function openCausaModal() { document.getElementById("modal-causa-title").textContent = "Nueva Causa Judicial"; ["causa-id","causa-numero","causa-unidad","causa-actor","causa-demandado","causa-actuacion","causa-regla"].forEach(i => document.getElementById(i).value = ""); document.getElementById("causa-materia").value = "Civil"; document.getElementById("causa-vencimiento").value = getLocalTodayStr(); document.getElementById("causa-hora").value = "17:00"; syncAllPrivacyCheckboxes(); document.getElementById("modal-causa").classList.remove("hidden"); }
+    function closeCausaModal() { document.getElementById("modal-causa").classList.add("hidden"); }
+    function editCausa(id) { const c = appState.causas.find(x => x.id === id); if (!c) return; document.getElementById("modal-causa-title").textContent = "Editar Causa"; document.getElementById("causa-id").value = c.id; document.getElementById("causa-numero").value = c.numero; document.getElementById("causa-materia").value = c.materia; document.getElementById("causa-unidad").value = c.unidad; document.getElementById("causa-actor").value = c.actor; document.getElementById("causa-demandado").value = c.demandado; document.getElementById("causa-actuacion").value = c.actuacion; document.getElementById("causa-vencimiento").value = c.vencimiento; document.getElementById("causa-hora").value = c.hora || "17:00"; document.getElementById("causa-regla").value = c.regla || ""; syncAllPrivacyCheckboxes(); document.getElementById("modal-causa").classList.remove("hidden"); }
+    function saveCausaForm(e) {
+      e.preventDefault();
+      if (!document.getElementById("causa-privacy-checkbox").checked) { showToast("Acepta la Política de Privacidad para guardar", "error"); return; }
+      handlePrivacyAcceptanceChange(true);
+      const id = document.getElementById("causa-id").value;
+      const p = { numero: document.getElementById("causa-numero").value.trim(), materia: document.getElementById("causa-materia").value, unidad: document.getElementById("causa-unidad").value.trim(), actor: document.getElementById("causa-actor").value.trim(), demandado: document.getElementById("causa-demandado").value.trim(), actuacion: document.getElementById("causa-actuacion").value.trim(), vencimiento: document.getElementById("causa-vencimiento").value, hora: document.getElementById("causa-hora").value, regla: document.getElementById("causa-regla").value.trim() };
+      if (id) { const idx = appState.causas.findIndex(x => x.id === id); if (idx !== -1) appState.causas[idx] = { ...appState.causas[idx], ...p }; showToast("Causa actualizada"); }
+      else { appState.causas.unshift({ id: "causa-" + Date.now(), ...p, cumplida: false, notas: [] }); showToast("Causa registrada"); }
+      saveState(); closeCausaModal(); renderCausas();
+    }
+    function toggleCausaCumplida(id) { const c = appState.causas.find(x => x.id === id); if (c) { c.cumplida = !c.cumplida; saveState(); renderCausas(); } }
+    function deleteCausa(id) { appState.causas = appState.causas.filter(x => x.id !== id); saveState(); renderCausas(); showToast("Causa eliminada"); }
+    function exportCausaICS(id) { const c = appState.causas.find(x => x.id === id); if (c) downloadICSFile({ filename: `proceso-${c.numero}.ics`, title: `[${c.numero}] ${c.actuacion}`, description: `${c.actor} vs ${c.demandado}`, dateStr: c.vencimiento, hourStr: c.hora || "17:00" }); }
+    function openBitacoraModal(id) { const c = appState.causas.find(x => x.id === id); if (!c) return; document.getElementById("bitacora-causa-id").value = c.id; document.getElementById("bitacora-causa-subtitle").textContent = `${c.numero} · ${c.actor} vs. ${c.demandado}`; renderBitacoraEntries(c); document.getElementById("modal-bitacora").classList.remove("hidden"); }
+    function closeBitacoraModal() { document.getElementById("modal-bitacora").classList.add("hidden"); renderCausas(); }
+    function renderBitacoraEntries(c) { const n = c.notas || []; document.getElementById("bitacora-entries").innerHTML = n.length ? n.map((x, i) => `<div class="bg-slate-50 rounded-xl p-3 border border-slate-200 flex justify-between gap-2"><div><span class="text-[10px] font-bold text-[#1D4ED8] block">${formatHumanLong(x.fecha)}</span><p class="text-xs text-slate-800">${escapeHtml(x.texto)}</p></div><button type="button" onclick="deleteBitacoraEntry('${c.id}',${i})" class="text-red-500 text-xs font-bold">✕</button></div>`).join("") : `<p class="text-xs text-slate-400 text-center py-4">Sin anotaciones.</p>`; }
+    function addBitacoraEntry(e) { e.preventDefault(); const c = appState.causas.find(x => x.id === document.getElementById("bitacora-causa-id").value), t = document.getElementById("bitacora-text").value.trim(); if (!c || !t) return; c.notas = c.notas || []; c.notas.unshift({ fecha: getLocalTodayStr(), texto: t }); document.getElementById("bitacora-text").value = ""; saveState(); renderBitacoraEntries(c); }
+    function deleteBitacoraEntry(id, i) { const c = appState.causas.find(x => x.id === id); if (c?.notas) { c.notas.splice(i, 1); saveState(); renderBitacoraEntries(c); } }
+
+    function computeOficioDeadline(o) { return calculateLegalDate({ mode: o.tipo === "plazo" ? "plazo" : "termino", startDateStr: o.entrega, amount: o.dias }).dueDateStr; }
+    function setOficioFilter(f) { currentOficioFilter = f; ["todos", "pendientes", "insistencia", "contestados"].forEach(x => { document.getElementById(`filter-oficio-${x}`).className = x === f ? "shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#0F172A] text-white" : "shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold bg-white text-slate-600 border border-slate-200"; }); renderOficios(); }
+    function renderOficios() {
+      const today = getLocalTodayStr();
+      const en = appState.oficios.map(o => { const lim = computeOficioDeadline(o), diff = diffCalendarDays(today, lim); return { ...o, lim, diff, isOverdue: o.estado !== "Contestado" && diff <= 0 }; });
+      const fl = en.filter(o => currentOficioFilter === "todos" || (currentOficioFilter === "pendientes" && (o.estado === "Enviado" || o.estado === "En espera")) || (currentOficioFilter === "insistencia" && (o.estado === "Para insistencia" || o.isOverdue)) || (currentOficioFilter === "contestados" && o.estado === "Contestado"));
+      const el = document.getElementById("oficios-list");
+      if (!fl.length) { el.innerHTML = `<div class="bg-white rounded-2xl border border-dashed border-slate-300 p-8 text-center"><p class="text-sm font-bold text-slate-700">No hay oficios en esta vista</p></div>`; return; }
+      el.innerHTML = fl.map(o => `<article class="bg-white rounded-2xl shadow-sm border border-slate-200 p-4 space-y-2.5"><div class="flex justify-between gap-2"><div><span class="text-xs font-extrabold">${escapeHtml(o.numero)}</span><h3 class="text-sm font-bold text-[#1D4ED8]">${escapeHtml(o.institucion)}</h3></div><span class="text-[10px] font-extrabold px-2.5 py-1 rounded-full ${o.estado === 'Contestado' ? 'bg-emerald-100 text-emerald-800' : o.isOverdue ? 'bg-red-100 text-red-800' : 'bg-blue-50 text-[#1D4ED8]'}">${escapeHtml(o.estado)}</span></div><p class="text-xs text-slate-700">${escapeHtml(o.asunto)}</p><p class="text-[11px] font-bold">Límite: ${formatHumanShort(o.lim)}</p><div class="pt-2 border-t border-slate-100 flex justify-between gap-2"><select onchange="changeOficioStatus('${o.id}',this.value)" class="h-8 px-2 rounded-lg border border-slate-200 text-[11px] font-bold"><option value="Enviado" ${o.estado==='Enviado'?'selected':''}>Enviado</option><option value="En espera" ${o.estado==='En espera'?'selected':''}>En espera</option><option value="Para insistencia" ${o.estado==='Para insistencia'?'selected':''}>Para insistencia</option><option value="Contestado" ${o.estado==='Contestado'?'selected':''}>Contestado</option></select><div class="flex gap-1"><button type="button" onclick="editOficio('${o.id}')" class="px-2 py-1 rounded bg-slate-100 text-[11px] font-bold">Editar</button><button type="button" onclick="deleteOficio('${o.id}')" class="px-2 py-1 rounded bg-red-50 text-red-600 text-[11px] font-bold">✕</button></div></div></article>`).join("");
+    }
+    function openOficioModal() { document.getElementById("modal-oficio-title").textContent = "Nuevo Oficio"; ["oficio-id","oficio-numero","oficio-proceso","oficio-institucion","oficio-asunto"].forEach(i => document.getElementById(i).value = ""); document.getElementById("oficio-entrega").value = getLocalTodayStr(); document.getElementById("oficio-dias").value = 5; document.getElementById("oficio-tipo").value = "termino"; document.getElementById("oficio-estado").value = "Enviado"; previewOficioDeadline(); syncAllPrivacyCheckboxes(); document.getElementById("modal-oficio").classList.remove("hidden"); }
+    function closeOficioModal() { document.getElementById("modal-oficio").classList.add("hidden"); }
+    function previewOficioDeadline() { document.getElementById("oficio-preview-limite").textContent = formatHumanLong(computeOficioDeadline({ entrega: document.getElementById("oficio-entrega").value || getLocalTodayStr(), dias: parseInt(document.getElementById("oficio-dias").value, 10) || 1, tipo: document.getElementById("oficio-tipo").value })); }
+    function editOficio(id) { const o = appState.oficios.find(x => x.id === id); if (!o) return; document.getElementById("oficio-id").value = o.id; document.getElementById("oficio-numero").value = o.numero; document.getElementById("oficio-proceso").value = o.proceso || ""; document.getElementById("oficio-institucion").value = o.institucion; document.getElementById("oficio-asunto").value = o.asunto; document.getElementById("oficio-entrega").value = o.entrega; document.getElementById("oficio-dias").value = o.dias; document.getElementById("oficio-tipo").value = o.tipo; document.getElementById("oficio-estado").value = o.estado; previewOficioDeadline(); syncAllPrivacyCheckboxes(); document.getElementById("modal-oficio").classList.remove("hidden"); }
+    function saveOficioForm(e) {
+      e.preventDefault();
+      if (!document.getElementById("oficio-privacy-checkbox").checked) { showToast("Acepta la Política de Privacidad para guardar", "error"); return; }
+      handlePrivacyAcceptanceChange(true);
+      const id = document.getElementById("oficio-id").value, p = { numero: document.getElementById("oficio-numero").value.trim(), proceso: document.getElementById("oficio-proceso").value.trim(), institucion: document.getElementById("oficio-institucion").value.trim(), asunto: document.getElementById("oficio-asunto").value.trim(), entrega: document.getElementById("oficio-entrega").value, dias: parseInt(document.getElementById("oficio-dias").value, 10) || 5, tipo: document.getElementById("oficio-tipo").value, estado: document.getElementById("oficio-estado").value };
+      if (id) { const idx = appState.oficios.findIndex(x => x.id === id); if (idx !== -1) appState.oficios[idx] = { ...appState.oficios[idx], ...p }; }
+      else appState.oficios.unshift({ id: "oficio-" + Date.now(), ...p });
+      saveState(); closeOficioModal(); renderOficios(); showToast("Oficio guardado");
+    }
+    function changeOficioStatus(id, s) { const o = appState.oficios.find(x => x.id === id); if (o) { o.estado = s; saveState(); renderOficios(); } }
+    function deleteOficio(id) { appState.oficios = appState.oficios.filter(x => x.id !== id); saveState(); renderOficios(); showToast("Oficio eliminado"); }
+
+    function renderRecesoUI() {
+      document.getElementById("receso-toggle").checked = !!appState.receso.active;
+      document.getElementById("receso-badge-calc").classList.toggle("hidden", !appState.receso.active);
+      document.getElementById("receso-start").value = appState.receso.start; document.getElementById("receso-end").value = appState.receso.end;
+    }
+    function toggleReceso(c) { appState.receso.active = c; saveState(); renderRecesoUI(); runCalculation(); }
+    function applyRecesoPreset(r) { const y = new Date().getFullYear(); appState.receso = { active: true, region: r, start: r === "sierra" ? `${y}-08-01` : `${y}-03-17`, end: r === "sierra" ? `${y}-08-15` : `${y}-03-31` }; saveState(); renderRecesoUI(); runCalculation(); }
+    function saveRecesoDates() { appState.receso.start = document.getElementById("receso-start").value; appState.receso.end = document.getElementById("receso-end").value; saveState(); runCalculation(); }
+    function addCustomHoliday(e) { e.preventDefault(); const d = document.getElementById("new-holiday-date").value, n = document.getElementById("new-holiday-name").value.trim(); if (!d || !n) return; appState.holidays.push({ id: "local-" + Date.now(), date: d, name: n, type: "Local", active: true }); document.getElementById("new-holiday-name").value = ""; saveState(); renderHolidays(); runCalculation(); showToast("Feriado agregado"); }
+    function toggleHolidayActive(id) { const h = appState.holidays.find(x => x.id === id); if (h) { h.active = !h.active; saveState(); renderHolidays(); runCalculation(); } }
+    function deleteHoliday(id) { appState.holidays = appState.holidays.filter(x => x.id !== id); saveState(); renderHolidays(); runCalculation(); }
+    function renderHolidays() {
+      const yf = document.getElementById("holiday-year-filter").value;
+      const fl = [...appState.holidays].sort((a, b) => a.date.localeCompare(b.date)).filter(h => yf === "todos" || h.date.startsWith(yf));
+      document.getElementById("holidays-list").innerHTML = fl.map(h => `<div class="py-2 flex items-center justify-between gap-2"><div><span class="text-xs font-extrabold">${formatHumanShort(h.date)}</span> <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100">${escapeHtml(h.type)}</span><p class="text-xs text-slate-600">${escapeHtml(h.name)}</p></div><div class="flex items-center gap-2"><input type="checkbox" ${h.active?'checked':''} onchange="toggleHolidayActive('${h.id}')">${h.type!=='Nacional'?`<button type="button" onclick="deleteHoliday('${h.id}')" class="text-red-500 text-xs font-bold">✕</button>`:''}</div></div>`).join("");
+    }
+
+    function exportBackupJSON() { triggerDownload(JSON.stringify(appState, null, 2), `osejolexplazos-${getLocalTodayStr()}.json`, "application/json"); }
+    function exportBackupCSV() { const rows = [["TIPO","NUMERO","MATERIA","PARTES","ACTUACION","VENCIMIENTO","ESTADO"], ...appState.causas.map(c => ["CAUSA", c.numero, c.materia, `${c.actor} vs ${c.demandado}`, c.actuacion, c.vencimiento, c.cumplida ? "Cumplida" : "Pendiente"])]; triggerDownload("\uFEFF" + rows.map(r => r.map(x => `"${String(x||"").replace(/"/g,'""')}"`).join(",")).join("\n"), `osejolexplazos-${getLocalTodayStr()}.csv`, "text/csv;charset=utf-8;"); }
+    function importBackupJSON(e) { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => { try { const p = JSON.parse(ev.target.result); if (Array.isArray(p.causas)) appState.causas = p.causas; if (Array.isArray(p.oficios)) appState.oficios = p.oficios; saveState(); renderCausas(); renderOficios(); showToast("Respaldo restaurado"); } catch (err) { showToast("Archivo inválido", "error"); } }; r.readAsText(f); }
+    function downloadICSFile({ filename, title, description, dateStr, hourStr }) {
+      const cd = dateStr.replace(/-/g, ""), [hh, mm] = (hourStr || "17:00").split(":");
+      const ics = ["BEGIN:VCALENDAR","VERSION:2.0","BEGIN:VEVENT",`DTSTART:${cd}T${hh}${mm}00`,`DTEND:${cd}T${String(Math.min(23, parseInt(hh,10)+1)).padStart(2,"0")}${mm}00`,`SUMMARY:${title}`,`DESCRIPTION:${description.replace(/\n/g,"\\n")}`,"END:VEVENT","END:VCALENDAR"].join("\r\n");
+      triggerDownload(ics, filename, "text/calendar;charset=utf-8"); showToast("Evento .ics descargado");
+    }
+
+    function switchTab(tabName) {
+      ["calculadora", "causas", "oficios", "ajustes", "sincronizacion"].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle("hidden", t !== tabName);
+        const nb = document.getElementById(`nav-${t}`);
+        nb.classList.toggle("text-[#1D4ED8]", t === tabName); nb.classList.toggle("font-bold", t === tabName);
+        nb.classList.toggle("text-slate-500", t !== tabName); nb.classList.toggle("font-semibold", t !== tabName);
+      });
+      if (tabName === "causas") renderCausas();
+      if (tabName === "oficios") renderOficios();
+      if (tabName === "ajustes") { renderRecesoUI(); renderHolidays(); }
+      if (tabName === "sincronizacion") { loadPrivacyAcceptance(); updateGoogleSyncUI(); }
+    }
+    function updateGlobalBadges() {
+      const uc = appState.causas.filter(c => !c.cumplida && getCausaUrgency(c).level === "urgente").length;
+      const bc = document.getElementById("nav-causas-badge"); bc.textContent = uc; bc.classList.toggle("hidden", uc === 0);
+      const ao = appState.oficios.filter(o => o.estado !== "Contestado" && (o.estado === "Para insistencia" || computeOficioDeadline(o) <= getLocalTodayStr())).length;
+      const bo = document.getElementById("nav-oficios-badge"); bo.textContent = ao; bo.classList.toggle("hidden", ao === 0);
+      document.getElementById("header-alert-text").textContent = uc > 0 ? `${uc} urgente(s)` : "Al día";
+      document.getElementById("header-alert-dot").className = uc > 0 ? "w-2 h-2 rounded-full bg-red-500 animate-ping" : "w-2 h-2 rounded-full bg-emerald-400";
+    }
+    function triggerDownload(content, filename, mime) { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([content], { type: mime })); a.download = filename; a.click(); }
+    function showToast(msg, type = "success") { const c = document.getElementById("toast-container"), d = document.createElement("div"); d.className = `${type === "error" ? "bg-red-600" : "bg-[#0F172A]"} text-white text-xs font-bold px-4 py-3 rounded-xl shadow-lg`; d.textContent = msg; c.appendChild(d); setTimeout(() => d.remove(), 2600); }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      loadState(); loadPrivacyAcceptance(); loadGoogleSession();
+      const today = getLocalTodayStr();
+      document.getElementById("header-date-sub").textContent = formatHumanLong(today);
+      document.getElementById("calc-start-date").value = today;
+      renderShortcuts(); updateCalcModeUI(); runCalculation(); renderRecesoUI(); renderHolidays(); renderCausas(); renderOficios(); updateGlobalBadges();
+      setTimeout(() => { initGoogleIdentity(); if (googleAuth.connected && privacyAccepted) syncWithGoogleDrive(false); }, 600);
+    });
+  </script>
+</body>
+</html>
